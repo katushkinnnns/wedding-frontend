@@ -1,0 +1,74 @@
+import { Eye } from 'lucide-react';
+import type { TemplatePreview } from '@/config/site';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+const templateGradients: Record<string, string> = {
+  editorial: 'from-[#F5F0EB] via-[#E8DFD6] to-[#C4A484]',
+  classic: 'from-[#FAFAFA] via-[#E8E8E8] to-[#B8860B]/30',
+  garden: 'from-[#EEF4EA] via-[#D4E4C8] to-[#8B9A6B]',
+  evening: 'from-[#2C2C2C] via-[#4A4035] to-[#8B7355]',
+};
+
+type TemplateCardProps = {
+  template: TemplatePreview;
+  onPreview?: (template: TemplatePreview) => void;
+};
+
+export const TemplateCard = ({ template, onPreview }: TemplateCardProps) => {
+  const gradient = templateGradients[template.id] ?? 'from-cream to-sand';
+
+  return (
+    <Card className="overflow-hidden group hover:shadow-lg transition-shadow duration-300">
+      <div
+        className={cn(
+          'relative aspect-[4/5] bg-gradient-to-br flex items-end p-6',
+          gradient
+        )}
+        role="img"
+        aria-label={`Превью шаблона ${template.name}`}
+      >
+        <div className="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/5 transition-colors" />
+        <div className="relative z-10">
+          <p className="font-heading text-2xl text-charcoal/90">{template.name}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {template.tags.map((tag) => (
+              <span
+                key={tag}
+                className="text-xs px-2 py-0.5 rounded-full bg-white/60 text-charcoal/70"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <CardContent className="p-6">
+        <p className="text-sm text-charcoal/70 leading-relaxed mb-4 min-h-[4.5rem]">
+          {template.description}
+        </p>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs uppercase tracking-wider text-brown font-medium">
+            {template.priceLabel}
+          </span>
+          {template.isAvailable && template.demoSlug ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onPreview?.(template)}
+            >
+              Смотреть
+              <Eye className="h-3.5 w-3.5 ml-1" aria-hidden />
+            </Button>
+          ) : (
+            <Button variant="ghost" size="sm" disabled>
+              Скоро
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
