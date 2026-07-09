@@ -29,6 +29,7 @@ import {
   ClassicWishesBlock,
 } from '@/components/classic/ClassicBlocks';
 import { NewspaperTemplate } from '@/templates/newspaper/NewspaperTemplate';
+import { Wedding1Template } from '@/templates/wedding1/Wedding1Template';
 import {
   TemplateSpacingProvider,
   classicSpacing,
@@ -275,6 +276,7 @@ export const TemplateRenderer = (props: TemplateProps) => {
   const slug = props.site.template?.slug || 'editorial';
   if (slug === 'classic') return <ClassicTemplate {...props} />;
   if (slug === 'newspaper') return <NewspaperTemplate {...props} />;
+  if (slug === 'wedding_1') return <Wedding1Template {...props} />;
   return <EditorialTemplate {...props} />;
 };
 

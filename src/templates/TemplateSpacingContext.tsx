@@ -27,6 +27,15 @@ export const editorialSpacing: TemplateSpacing = {
   footer: 'py-10',
 };
 
+export const wedding1Spacing: TemplateSpacing = {
+  block: 'py-16',
+  blockTight: 'py-8',
+  heroTop: 'pt-12',
+  heroBottom: 'pb-10',
+  namesBottom: 'pb-8',
+  footer: 'py-14',
+};
+
 const TemplateSpacingContext = createContext<TemplateSpacing>(classicSpacing);
 
 type TemplateSpacingProviderProps = {

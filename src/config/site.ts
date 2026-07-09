@@ -104,6 +104,19 @@ export const templatePreviews: TemplatePreview[] = [
     isAvailable: true,
   },
   {
+    id: 'wedding_1',
+    name: 'Wedding 1',
+    layoutLabel: 'Макет 4',
+    description:
+      'Нежный голубой макет с экраном открытия, календарём, локациями, таймингом, дресс-кодом, RSVP и FAQ.',
+    priceLabel: 'Включён в платформу',
+    previewUrl: '/images/templates/classic-preview.jpg',
+    demoSlug: 'demo-wedding',
+    eventType: 'wedding',
+    tags: ['Классика', 'Голубой'],
+    isAvailable: true,
+  },
+  {
     id: 'garden',
     name: 'Garden',
     layoutLabel: 'Макет 3',
