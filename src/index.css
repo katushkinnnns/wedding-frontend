@@ -3,10 +3,31 @@
 @theme inline {
   --color-cream: #f5f0eb;
   --color-sand: #c4a484;
-  --color-brown: #8b7355;
+  --color-brown: #591427;
   --color-charcoal: #2c2c2c;
+  --color-buttermilk: #fff1b5;
+  --color-beige: #fdfbf7;
+  --color-cosmos: #ffeda2;
+  --color-pastel-blue: #c1dbe8;
   --font-heading: "Cormorant Garamond", Georgia, serif;
   --font-body: "Manrope", system-ui, sans-serif;
+  --font-accent: "Nunito", system-ui, sans-serif;
+  --font-section: "Sora", system-ui, sans-serif;
+  --font-section-ui: "Figtree", system-ui, sans-serif;
+  --font-calligraphy: "Bad Script", cursive;
+  --font-invite-script: "Great Vibes", cursive;
+  --font-invite-serif: "Cormorant Garamond", Georgia, serif;
+  --font-invite-sans: "Montserrat", system-ui, sans-serif;
+  --animate-marquee: marquee 32s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 * {
@@ -20,8 +41,8 @@ html {
 body {
   margin: 0;
   font-family: var(--font-body);
-  background: var(--color-cream);
-  color: var(--color-charcoal);
+  background: var(--color-buttermilk);
+  color: var(--color-brown);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,8 +50,175 @@ body {
   font-family: var(--font-heading);
 }
 
+.font-accent {
+  font-family: var(--font-accent);
+}
+
+.font-section {
+  font-family: var(--font-section);
+}
+
+.font-section-ui {
+  font-family: var(--font-section-ui);
+}
+
+.font-calligraphy {
+  font-family: var(--font-calligraphy);
+}
+
+.font-invite-script {
+  font-family: var(--font-invite-script);
+}
+
+.font-invite-serif {
+  font-family: var(--font-invite-serif);
+}
+
+.font-invite-sans {
+  font-family: var(--font-invite-sans);
+}
+
+.invitation-theme {
+  font-family: var(--font-invite-sans);
+  color: #111111;
+}
+
+.invitation-theme .invite-title {
+  font-family: var(--font-invite-script);
+  font-weight: 400;
+  line-height: 1.05;
+  color: #111111;
+}
+
+.invitation-theme .invite-body {
+  font-family: var(--font-invite-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #111111;
+}
+
+.invitation-theme .invite-label {
+  font-family: var(--font-invite-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #111111;
+}
+
+.invitation-theme .invite-ui {
+  font-family: var(--font-invite-sans);
+  font-weight: 400;
+  color: #111111;
+}
+
+.invitation-theme label,
+.invitation-theme legend {
+  font-family: var(--font-invite-sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+}
+
+.invitation-theme input,
+.invitation-theme textarea,
+.invitation-theme select,
+.invitation-theme button {
+  font-family: var(--font-invite-sans);
+}
+
+.invitation-theme button.bg-cosmos {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.invitation-theme button.bg-cosmos:hover {
+  background-color: #2a2a2a;
+}
+
+.invitation-theme button.border {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
+.invitation-theme button.border:hover {
+  background-color: rgba(26, 26, 26, 0.05);
+}
+
+@keyframes calendar-heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.88;
+  }
+}
+
+.invitation-theme .calendar-heart {
+  animation: calendar-heart-pulse 1.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.invitation-theme.classic-theme {
+  color: #1f1f1f;
+  background: #f7f7f4;
+}
+
+.invitation-theme.classic-theme .invite-title {
+  font-family: var(--font-invite-script);
+  font-style: normal;
+  letter-spacing: 0;
+  color: #111111;
+}
+
+.invitation-theme.classic-theme .invite-body,
+.invitation-theme.classic-theme .invite-ui,
+.invitation-theme.classic-theme .invite-label,
+.invitation-theme.classic-theme label,
+.invitation-theme.classic-theme legend {
+  color: #1a1a1a;
+}
+
+.invitation-theme.classic-theme .invite-label {
+  letter-spacing: 0.22em;
+}
+
+.invitation-theme.classic-theme button.bg-cosmos {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.invitation-theme.classic-theme button.bg-cosmos:hover {
+  background-color: #2a2a2a;
+}
+
+.invitation-theme.classic-theme button.border {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
+.invitation-theme.classic-theme button.border:hover {
+  background-color: rgba(26, 26, 26, 0.05);
+}
+
+@media (min-width: 768px) {
+  .animate-marquee {
+    animation-duration: 48s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
   }
 }

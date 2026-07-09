@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { differenceInSeconds } from 'date-fns';
 import type { SiteContent } from '@/lib/schemas';
 import { FadeIn } from '@/components/FadeIn';
+import { cn } from '@/lib/utils';
+import { useTemplateSpacing } from '@/templates/TemplateSpacingContext';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export const CountdownSection = ({ content }: { content: SiteContent }) => {
+  const spacing = useTemplateSpacing();
   const target = new Date(content.weddingDate);
   const [now, setNow] = useState(() => new Date());
 
@@ -14,7 +16,7 @@ export const CountdownSection = ({ content }: { content: SiteContent }) => {
     return () => clearInterval(id);
   }, []);
 
-  const total = Math.max(0, differenceInSeconds(target, now));
+  const total = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
   const days = Math.floor(total / 86400);
   const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
@@ -28,16 +30,18 @@ export const CountdownSection = ({ content }: { content: SiteContent }) => {
   ];
 
   return (
-    <section className="px-6 py-20 bg-white/40">
-      <FadeIn className="max-w-3xl mx-auto text-center">
-        <h2 className="font-heading text-3xl mb-12">До торжества</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <section className={cn('px-6', spacing.block)}>
+      <FadeIn direction="right" distance={80} duration={1.5} className="max-w-3xl mx-auto text-center">
+        <h2 className="invite-title text-[clamp(2.25rem,8vw,3.75rem)] mb-12">До торжества</h2>
+      </FadeIn>
+      <FadeIn delay={0.12} distance={48} duration={1.2} className="max-w-3xl mx-auto text-center">
+        <div className="grid grid-cols-4 gap-6">
           {units.map(({ label, value }) => (
             <div key={label} className="flex flex-col items-center">
-              <span className="font-heading text-4xl md:text-5xl text-brown tabular-nums">
+              <span className="invite-ui text-5xl tabular-nums text-charcoal">
                 {pad(value)}
               </span>
-              <span className="mt-2 text-sm uppercase tracking-widest text-charcoal/60">{label}</span>
+              <span className="invite-label mt-3">{label}</span>
             </div>
           ))}
         </div>

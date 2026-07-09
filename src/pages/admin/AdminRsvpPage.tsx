@@ -55,6 +55,17 @@ export const AdminRsvpPage = () => {
                   {r.giftWishes}
                 </CardContent>
               )}
+              {r.answers && (
+                <CardContent className="pt-0 text-sm text-charcoal/60">
+                  {Object.entries(r.answers)
+                    .filter(([key]) => !['firstName', 'lastName', 'attendance', 'giftWishes'].includes(key))
+                    .map(([key, value]) => (
+                      <p key={key}>
+                        <span className="text-charcoal/40">{key}:</span> {value}
+                      </p>
+                    ))}
+                </CardContent>
+              )}
               <CardContent className="pt-0 text-xs text-charcoal/40">
                 {format(new Date(r.createdAt), 'd MMMM yyyy, HH:mm', { locale: ru })}
               </CardContent>

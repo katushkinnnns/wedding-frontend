@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { SITE_NAME } from '@/config/site';
 
 export const AdminDashboardPage = () => {
   const { data: sites, isLoading } = useSites();
@@ -13,7 +14,7 @@ export const AdminDashboardPage = () => {
   return (
     <div className="min-h-screen bg-cream">
       <header className="border-b border-brown/10 bg-white/50 px-6 py-4 flex items-center justify-between">
-        <h1 className="font-heading text-2xl">CurWEdding</h1>
+        <h1 className="font-heading text-2xl">{SITE_NAME}</h1>
         <div className="flex gap-3">
           <Button asChild><Link to="/admin/sites/new">Новый сайт</Link></Button>
           <Button variant="outline" onClick={logout}>Выйти</Button>

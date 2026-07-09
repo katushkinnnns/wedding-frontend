@@ -11,37 +11,106 @@ export const programItemSchema = z.object({
   description: z.string().optional(),
 });
 
+export const rsvpQuestionSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  type: z.enum(['text', 'textarea', 'radio', 'select']),
+  required: z.boolean().default(false),
+  options: z.array(z.string()).optional(),
+});
+
 export const siteContentSchema = z.object({
   coupleNames: z.string(),
-  heroTitle: z.string(),
   weddingDate: z.string(),
   timezone: z.string(),
-  heroImageUrl: z.string().optional(),
+  polaroid: z.object({
+    showPhoto: z.boolean(),
+    showFrame: z.boolean(),
+    imageUrl: z.string().optional(),
+  }),
+  backgroundImageUrl: z.string().optional(),
+  calendar: z.object({
+    monthLabel: z.string(),
+    yearLabel: z.string(),
+  }),
   invitationText: z.array(z.string()),
   program: z.array(programItemSchema),
   dressCode: z.object({
     text: z.string(),
-    colors: z.array(z.string()),
+    colors: z.array(z.string()).max(6),
+    images: z.array(z.string()),
   }),
   venue: z.object({
     name: z.string(),
     address: z.string(),
     lat: z.number(),
     lng: z.number(),
+    imageUrl: z.string().optional(),
+    mapUrl: z.string().optional(),
+  }),
+  wishes: z.object({
+    title: z.string(),
+    text: z.string(),
   }),
   giftWishesHint: z.string(),
+  organizer: z.object({
+    name: z.string(),
+    role: z.string(),
+    phone: z.string(),
+    telegram: z.string().optional(),
+    note: z.string().optional(),
+  }),
   footerText: z.string(),
+  footerBadge: z.object({
+    show: z.boolean(),
+    text: z.string(),
+  }),
   audio: z.object({
     envelopeUrl: z.string().optional(),
     backgroundUrl: z.string().optional(),
+    melodyUrl: z.string().optional(),
+    melodyLabel: z.string().optional(),
+    showControl: z.boolean(),
+  }),
+  rsvpQuestions: z.array(rsvpQuestionSchema),
+  classicLayout: z.object({
+    openScreenPrompt: z.string(),
+    openButtonLabel: z.string(),
+    invitationTitle: z.string(),
+    waitingLabel: z.string(),
+    locationLabel: z.string(),
+    timingLabel: z.string(),
+    wishesLabel: z.string(),
+    contactsLabel: z.string(),
+    formLabel: z.string(),
+    quoteText: z.string(),
+    albumBadge: z.string(),
+    albumTitle: z.string(),
+    albumText: z.string(),
+    countdownTitle: z.string(),
+    locationOneTitle: z.string(),
+    locationOneAddress: z.string(),
+    locationOneMapUrl: z.string(),
+    locationTwoTitle: z.string(),
+    locationTwoAddress: z.string(),
+    locationTwoMapUrl: z.string(),
+    blockDesign: z.object({
+      hero: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      date: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      locationOne: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      locationTwo: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      timing: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      wishes: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      album: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      contacts: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      form: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+      countdown: z.object({ background: z.string(), text: z.string(), border: z.string() }),
+    }),
   }),
 });
 
 export const rsvpSchema = z.object({
-  firstName: z.string().min(1, 'Имя обязательно'),
-  lastName: z.string().min(1, 'Фамилия обязательна'),
-  attendance: z.enum(['yes', 'no']),
-  giftWishes: z.string().optional(),
+  answers: z.record(z.string(), z.string()),
 });
 
 export const createSiteSchema = z.object({
@@ -52,6 +121,7 @@ export const createSiteSchema = z.object({
 });
 
 export type SiteContent = z.infer<typeof siteContentSchema>;
+export type RsvpQuestion = z.infer<typeof rsvpQuestionSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RsvpInput = z.infer<typeof rsvpSchema>;
 export type CreateSiteInput = z.infer<typeof createSiteSchema>;
@@ -86,6 +156,7 @@ export type RsvpResponse = {
   lastName: string;
   attendance: string;
   giftWishes: string | null;
+  answers: Record<string, string> | null;
   createdAt: string;
 };
 

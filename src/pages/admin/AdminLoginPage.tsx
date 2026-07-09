@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { SITE_NAME } from '@/config/site';
 
 export const AdminLoginPage = () => {
   const { login, user } = useAuth();
@@ -39,7 +40,7 @@ export const AdminLoginPage = () => {
       <div className="flex-1 flex items-center justify-center px-6 py-12">
         <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-center">CurWEdding Admin</CardTitle>
+          <CardTitle className="text-center">{SITE_NAME} Admin</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

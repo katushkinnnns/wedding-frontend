@@ -1,15 +1,23 @@
 import type { SiteContent } from '@/lib/schemas';
 import { FadeIn } from '@/components/FadeIn';
+import { cn } from '@/lib/utils';
+import { useTemplateSpacing } from '@/templates/TemplateSpacingContext';
 
-export const InvitationSection = ({ content }: { content: SiteContent }) => (
-  <section className="px-6 py-20 max-w-2xl mx-auto text-center">
-    <FadeIn>
-      <h2 className="font-heading text-3xl md:text-4xl mb-10 text-charcoal">Дорогие гости</h2>
-      <div className="space-y-6 text-charcoal/80 leading-relaxed text-lg">
-        {content.invitationText.map((paragraph, i) => (
-          <p key={i}>{paragraph}</p>
-        ))}
-      </div>
-    </FadeIn>
-  </section>
-);
+export const InvitationSection = ({ content }: { content: SiteContent }) => {
+  const spacing = useTemplateSpacing();
+
+  return (
+    <section className={cn('px-6 max-w-2xl mx-auto text-center', spacing.block)}>
+      <FadeIn direction="right" distance={80} duration={1.5}>
+        <h2 className="invite-title text-[clamp(2.25rem,8vw,3.75rem)] mb-10">Дорогие гости</h2>
+      </FadeIn>
+      <FadeIn delay={0.12} distance={48} duration={1.2}>
+        <div className="invite-body space-y-6 text-base md:text-lg">
+          {content.invitationText.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </div>
+      </FadeIn>
+    </section>
+  );
+};

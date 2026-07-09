@@ -8,7 +8,7 @@ export const useOgMeta = (site: Site | undefined) => {
 
     const title = site.ogTitle || `${site.content.coupleNames} — свадьба`;
     const description = site.ogDescription || 'Приглашение на нашу свадьбу';
-    const image = resolveMediaUrl(site.ogImageUrl || site.content.heroImageUrl);
+    const image = resolveMediaUrl(site.ogImageUrl || site.content.polaroid?.imageUrl);
 
     document.title = title;
 

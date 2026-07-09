@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FadeIn } from '@/components/FadeIn';
 import { SITE_NAME, socialLinks } from '@/config/site';
 import { cn } from '@/lib/utils';
 
@@ -32,50 +33,56 @@ export const SiteFooter = ({ className }: SiteFooterProps) => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className={cn('border-t border-brown/10 bg-white/40', className)} id="contact">
+    <footer className={cn('border-t border-cosmos/15 bg-beige', className)} id="contact">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid gap-10 md:grid-cols-3">
-          <div>
-            <Link to="/" className="font-heading text-2xl text-charcoal">
-              {SITE_NAME}
-            </Link>
-            <p className="mt-3 text-sm text-charcoal/60 leading-relaxed max-w-xs">
-              Платформа для создания элегантных цифровых приглашений на свадьбу и особые события.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-brown mb-4">Навигация</h3>
-            <ul className="space-y-2 text-sm text-charcoal/70">
-              <li><a href="#templates" className="hover:text-brown transition-colors">Шаблоны</a></li>
-              <li><a href="#about" className="hover:text-brown transition-colors">О сервисе</a></li>
-              <li><a href="#faq" className="hover:text-brown transition-colors">Вопросы</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-brown mb-4">Социальные сети</h3>
-            <div className="flex gap-3">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-brown/20 text-brown hover:bg-brown hover:text-cream transition-colors"
-                  aria-label={link.label}
-                >
-                  <SocialIcon icon={link.icon} />
-                </a>
-              ))}
+          <FadeIn>
+            <div>
+              <Link to="/" className="font-heading text-3xl text-brown">
+                {SITE_NAME}
+              </Link>
+              <p className="mt-3 text-base text-brown/70 leading-relaxed max-w-xs">
+                Платформа для создания элегантных цифровых приглашений на свадьбу и особые события.
+              </p>
             </div>
-          </div>
+          </FadeIn>
+
+          <FadeIn delay={0.08}>
+            <div>
+              <h3 className="text-base font-semibold uppercase tracking-widest text-brown mb-4">Навигация</h3>
+              <ul className="space-y-2 text-base text-brown/75">
+                <li><a href="#templates" className="hover:text-brown transition-colors">Шаблоны</a></li>
+                <li><a href="#about" className="hover:text-brown transition-colors">О сервисе</a></li>
+                <li><a href="#faq" className="hover:text-brown transition-colors">Вопросы</a></li>
+              </ul>
+            </div>
+          </FadeIn>
+
+          <FadeIn delay={0.16}>
+            <div>
+              <h3 className="text-base font-semibold uppercase tracking-widest text-brown mb-4">Социальные сети</h3>
+              <div className="flex gap-3">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-brown/25 text-brown hover:bg-cosmos hover:text-brown transition-colors"
+                    aria-label={link.label}
+                  >
+                    <SocialIcon icon={link.icon} />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </FadeIn>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-brown/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-charcoal/50">
+        <FadeIn delay={0.2} className="mt-12 pt-8 border-t border-cosmos/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-base text-brown/60">
           <p>© {year} {SITE_NAME}. Все права защищены.</p>
-          <p className="text-xs">Сайт не является публичной офертой</p>
-        </div>
+          <p className="text-sm">Сайт не является публичной офертой</p>
+        </FadeIn>
       </div>
     </footer>
   );

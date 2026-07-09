@@ -82,6 +82,9 @@ export const useUploadFile = (siteId: string) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ file, type }: { file: File; type: string }) => api.uploadFile(siteId, file, type),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['site', siteId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['site', siteId] });
+      qc.invalidateQueries({ queryKey: ['sites'] });
+    },
   });
 };
