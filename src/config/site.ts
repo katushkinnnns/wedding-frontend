@@ -108,10 +108,10 @@ export const templatePreviews: TemplatePreview[] = [
     name: 'Wedding 1',
     layoutLabel: 'Макет 4',
     description:
-      'Нежный голубой макет с экраном открытия, календарём, локациями, таймингом, дресс-кодом, RSVP и FAQ.',
+      'Нежный голубой макет с экраном открытия, полароидом, календарём, локациями, таймингом, дресс-кодом, RSVP и обратным отсчётом.',
     priceLabel: 'Включён в платформу',
-    previewUrl: '/images/templates/classic-preview.jpg',
-    demoSlug: 'demo-wedding',
+    previewUrl: '/uploads/6e7fc22f-64a5-4c4b-b49a-0e9e79e47237/hero-1783939692503.webp',
+    demoSlug: 'vd-hv',
     eventType: 'wedding',
     tags: ['Классика', 'Голубой'],
     isAvailable: true,

@@ -1,4 +1,9 @@
 import type { RsvpQuestion, SiteContent } from '@/lib/schemas';
+import {
+  defaultWedding1QuoteAuthor,
+  defaultWedding1QuoteText,
+  legacyWedding1QuoteText,
+} from '@/templates/wedding1/theme';
 
 const defaultClassicBlockDesign = {
   hero: { background: '#FFFFFF', text: '#111111', border: '#E2E2E2' },
@@ -50,14 +55,28 @@ export const defaultRsvpQuestions = (): RsvpQuestion[] => [
   },
 ];
 
+export const getPolaroidImages = (polaroid: SiteContent['polaroid']): string[] => {
+  const images = polaroid.images?.filter(Boolean) || [];
+  if (images.length > 0) return images;
+  if (polaroid.imageUrl) return [polaroid.imageUrl];
+  return [];
+};
+
 export const normalizeSiteContent = (content: Partial<SiteContent> & Record<string, unknown>): SiteContent => {
   const polaroid = (content.polaroid as SiteContent['polaroid']) || {
     showPhoto: true,
     showFrame: true,
     imageUrl: content.heroImageUrl as string | undefined,
+    images: [],
   };
 
-  const imageUrl = polaroid.imageUrl || (content.heroImageUrl as string | undefined) || '';
+  const legacyImageUrl = polaroid.imageUrl || (content.heroImageUrl as string | undefined) || '';
+  const polaroidImages =
+    polaroid.images?.filter(Boolean).length
+      ? polaroid.images.filter(Boolean)
+      : legacyImageUrl
+        ? [legacyImageUrl]
+        : [];
   const weddingDate = content.weddingDate || new Date().toISOString();
   const calendarLabels = formatCalendarLabels(weddingDate);
 
@@ -68,7 +87,8 @@ export const normalizeSiteContent = (content: Partial<SiteContent> & Record<stri
     polaroid: {
       showPhoto: polaroid.showPhoto ?? true,
       showFrame: polaroid.showFrame ?? true,
-      imageUrl,
+      imageUrl: polaroidImages[0] || '',
+      images: polaroidImages,
     },
     backgroundImageUrl:
       (content.backgroundImageUrl as string | undefined) || '',
@@ -131,25 +151,32 @@ export const normalizeSiteContent = (content: Partial<SiteContent> & Record<stri
       wishesLabel: content.classicLayout?.wishesLabel || 'Пожелания',
       contactsLabel: content.classicLayout?.contactsLabel || 'Контакты',
       formLabel: content.classicLayout?.formLabel || 'Анкета',
-      quoteText: content.classicLayout?.quoteText || 'Просто такая сильная любовь!',
+      quoteText:
+        !content.classicLayout?.quoteText ||
+        content.classicLayout.quoteText === legacyWedding1QuoteText
+          ? defaultWedding1QuoteText
+          : content.classicLayout.quoteText,
+      quoteAuthor: content.classicLayout?.quoteAuthor || defaultWedding1QuoteAuthor,
       albumBadge: content.classicLayout?.albumBadge || 'Фотоальбом',
       albumTitle: content.classicLayout?.albumTitle || 'На долгую память',
       albumText:
         content.classicLayout?.albumText ||
         'Предлагаем вступить в чат гостей, чтобы обмениваться фото и видео после торжества.',
       countdownTitle: content.classicLayout?.countdownTitle || 'До свадьбы осталось',
-      locationOneTitle: content.classicLayout?.locationOneTitle || content.venue?.name || 'ЗАГС',
+      locationOneTitle: content.classicLayout?.locationOneTitle || 'Первая локация',
       locationOneAddress:
         content.classicLayout?.locationOneAddress || content.venue?.address || 'Адрес первой локации',
       locationOneMapUrl:
         content.classicLayout?.locationOneMapUrl ||
         content.venue?.mapUrl ||
         `https://yandex.ru/maps/?pt=${content.venue?.lng ?? 37.6173},${content.venue?.lat ?? 55.7558}&z=16&l=map`,
-      locationTwoTitle: content.classicLayout?.locationTwoTitle || 'Ресторан',
+      locationOneImageUrl: content.classicLayout?.locationOneImageUrl || '',
+      locationTwoTitle: content.classicLayout?.locationTwoTitle || 'Вторая локация',
       locationTwoAddress: content.classicLayout?.locationTwoAddress || 'Адрес второй локации',
       locationTwoMapUrl:
         content.classicLayout?.locationTwoMapUrl ||
         `https://yandex.ru/maps/?pt=${content.venue?.lng ?? 37.6173},${content.venue?.lat ?? 55.7558}&z=16&l=map`,
+      locationTwoImageUrl: content.classicLayout?.locationTwoImageUrl || '',
       blockDesign: {
         ...defaultClassicBlockDesign,
         ...(content.classicLayout?.blockDesign || {}),

@@ -16,7 +16,7 @@ export const Wedding1MapButton = ({
     target="_blank"
     rel="noopener noreferrer"
     className={cn(
-      'inline-flex h-[55px] min-w-[285px] items-center justify-center rounded-[30px] bg-w1-button px-8 font-w1-heading text-2xl text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w1-accent/50',
+      'w1-luxury-button inline-flex h-[55px] min-w-[285px] items-center justify-center rounded-[30px] bg-w1-button px-8 font-w1-heading text-2xl text-white transition-[opacity,transform] hover:scale-[1.01] hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w1-accent/50',
       className
     )}
     aria-label={label}

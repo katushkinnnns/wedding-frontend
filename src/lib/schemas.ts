@@ -27,6 +27,7 @@ export const siteContentSchema = z.object({
     showPhoto: z.boolean(),
     showFrame: z.boolean(),
     imageUrl: z.string().optional(),
+    images: z.array(z.string()),
   }),
   backgroundImageUrl: z.string().optional(),
   calendar: z.object({
@@ -84,6 +85,7 @@ export const siteContentSchema = z.object({
     contactsLabel: z.string(),
     formLabel: z.string(),
     quoteText: z.string(),
+    quoteAuthor: z.string(),
     albumBadge: z.string(),
     albumTitle: z.string(),
     albumText: z.string(),
@@ -91,9 +93,11 @@ export const siteContentSchema = z.object({
     locationOneTitle: z.string(),
     locationOneAddress: z.string(),
     locationOneMapUrl: z.string(),
+    locationOneImageUrl: z.string().optional(),
     locationTwoTitle: z.string(),
     locationTwoAddress: z.string(),
     locationTwoMapUrl: z.string(),
+    locationTwoImageUrl: z.string().optional(),
     blockDesign: z.object({
       hero: z.object({ background: z.string(), text: z.string(), border: z.string() }),
       date: z.object({ background: z.string(), text: z.string(), border: z.string() }),

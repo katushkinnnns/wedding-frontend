@@ -1,0 +1,17 @@
+/*
+  Wedding 1 — шрифты макета (Google Fonts):
+  Elms Sans     — заголовки
+  Nunito        — основной текст
+  Emilys Candy  — декоративный скрипт (месяц, год, инициалы)
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Elms+Sans:ital,wght@0,300..700;1,300..700&family=Emilys+Candy&family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+.wedding1-theme {
+  --font-w1-heading: "Elms Sans", system-ui, sans-serif;
+  --font-w1-body: "Nunito", system-ui, sans-serif;
+}
+
+.wedding1-theme .font-invite-script {
+  font-family: "Emilys Candy", cursive;
+}

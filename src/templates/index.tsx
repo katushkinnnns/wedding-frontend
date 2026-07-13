@@ -41,6 +41,7 @@ type TemplateProps = {
   isPlaying: boolean;
   isMuted: boolean;
   canPlayMusic: boolean;
+  onPlayMusic?: () => void;
   onToggleMusic: () => void;
   onMuteToggle: () => void;
 };

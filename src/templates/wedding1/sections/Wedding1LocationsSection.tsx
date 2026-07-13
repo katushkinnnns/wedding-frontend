@@ -1,10 +1,10 @@
 import type { SiteContent } from '@/lib/schemas';
 import { resolveMediaUrl } from '@/lib/api';
-import { FadeIn } from '@/components/FadeIn';
 import { Wedding1MapButton } from '@/templates/wedding1/components/Wedding1MapButton';
+import { Wedding1StaggerIn } from '@/templates/wedding1/components/Wedding1StaggerIn';
 import { Wedding1SectionTitle } from '@/templates/wedding1/components/Wedding1SectionTitle';
-import { Wedding1TornEdge } from '@/templates/wedding1/components/Wedding1TornEdge';
-import { W1_CONTAINER } from '@/templates/wedding1/theme';
+import { Wedding1WhiteSection } from '@/templates/wedding1/components/Wedding1WhiteSection';
+import { W1_CONTAINER, resolveWedding1LocationLabel } from '@/templates/wedding1/theme';
 import { cn } from '@/lib/utils';
 
 type Wedding1LocationsSectionProps = {
@@ -12,85 +12,70 @@ type Wedding1LocationsSectionProps = {
 };
 
 type LocationBlockProps = {
-  title: string;
+  label: string;
   address: string;
   mapUrl: string;
   imageUrl?: string;
 };
 
-const LocationBlock = ({ title, address, mapUrl, imageUrl }: LocationBlockProps) => (
-  <div className="text-center">
-    <h3 className="font-w1-heading text-4xl text-black">{title}</h3>
-    <p className="mx-auto mt-3 max-w-[370px] font-w1-heading text-2xl leading-[1.55] text-black/60">
+const LocationBlock = ({ label, address, mapUrl, imageUrl }: LocationBlockProps) => (
+  <div className="w1-luxury-card mx-auto max-w-[420px] px-6 py-8 text-center">
+    <div className="mx-auto mb-6 flex size-[120px] items-center justify-center overflow-hidden rounded-[22px] border border-w1-accent/15 bg-white shadow-[0_6px_18px_rgba(110,146,202,0.1)]">
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt=""
+          aria-hidden
+          className="size-full object-cover"
+          loading="lazy"
+        />
+      ) : (
+        <span className="px-3 font-w1-body text-xs leading-snug text-black/30">ваше фото</span>
+      )}
+    </div>
+
+    <h3 className="font-w1-heading text-3xl uppercase tracking-wide text-black">{label}</h3>
+    <p className="mx-auto mt-4 max-w-[370px] font-w1-heading text-2xl leading-[1.55] text-black/65">
       {address}
     </p>
     <div className="mt-6 flex justify-center">
       <Wedding1MapButton href={mapUrl} />
     </div>
-    {imageUrl && (
-      <div className="mt-8 overflow-hidden rounded-[30px]">
-        <img
-          src={imageUrl}
-          alt={title}
-          className="h-[232px] w-full object-cover"
-          loading="lazy"
-        />
-      </div>
-    )}
   </div>
 );
 
 export const Wedding1LocationsSection = ({ content }: Wedding1LocationsSectionProps) => {
   const layout = content.classicLayout;
-  const venueImage = resolveMediaUrl(content.venue.imageUrl);
+  const locationOneImage = resolveMediaUrl(layout.locationOneImageUrl);
+  const locationTwoImage = resolveMediaUrl(layout.locationTwoImageUrl);
 
   return (
-    <section className="bg-white">
-      <Wedding1TornEdge position="top" />
+    <Wedding1WhiteSection overlapTop waveBottom>
       <div className={cn(W1_CONTAINER, 'px-6 py-16')}>
-        <FadeIn>
-          <Wedding1SectionTitle className="mb-14">
-            {layout.locationLabel}
-          </Wedding1SectionTitle>
-        </FadeIn>
+        <Wedding1SectionTitle ornament className="mb-14">
+          {resolveWedding1LocationLabel(layout.locationLabel)}
+        </Wedding1SectionTitle>
 
         <div className="space-y-16">
-          <FadeIn delay={0.08}>
+          <Wedding1StaggerIn delay={0.08}>
             <LocationBlock
-              title={layout.locationOneTitle}
+              label={layout.locationOneTitle}
               address={layout.locationOneAddress}
               mapUrl={layout.locationOneMapUrl}
-              imageUrl={venueImage || undefined}
+              imageUrl={locationOneImage || undefined}
             />
-          </FadeIn>
+          </Wedding1StaggerIn>
 
-          <FadeIn delay={0.16}>
+          <Wedding1StaggerIn delay={0.16}>
             <LocationBlock
-              title={layout.locationTwoTitle}
+              label={layout.locationTwoTitle}
               address={layout.locationTwoAddress}
               mapUrl={layout.locationTwoMapUrl}
-              imageUrl={venueImage || undefined}
+              imageUrl={locationTwoImage || undefined}
             />
-          </FadeIn>
+          </Wedding1StaggerIn>
         </div>
       </div>
-
-      <div className="relative mx-auto max-w-[600px] overflow-hidden">
-        <div
-          className="relative flex min-h-[280px] items-center justify-center bg-cover bg-center px-8 py-16 text-center"
-          style={{
-            backgroundImage: venueImage
-              ? `linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)), url(${venueImage})`
-              : 'linear-gradient(135deg, #6e92ca 0%, #79a6db 50%, #e5ebf2 100%)',
-          }}
-        >
-          <p className="font-w1-body text-[clamp(1.5rem,4vw,2.5rem)] leading-snug text-white">
-            {layout.quoteText}
-          </p>
-        </div>
-        <Wedding1TornEdge position="top" className="absolute left-0 right-0 top-0" />
-        <Wedding1TornEdge position="bottom" className="absolute bottom-0 left-0 right-0" />
-      </div>
-    </section>
+    </Wedding1WhiteSection>
   );
 };

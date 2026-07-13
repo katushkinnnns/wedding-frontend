@@ -65,6 +65,8 @@ export const AdminEditSitePage = () => {
   const [saved, setSaved] = useState(false);
   const [polaroidPreview, setPolaroidPreview] = useState<string | null>(null);
   const [venuePreview, setVenuePreview] = useState<string | null>(null);
+  const [locationOnePreview, setLocationOnePreview] = useState<string | null>(null);
+  const [locationTwoPreview, setLocationTwoPreview] = useState<string | null>(null);
   const loadedSiteIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -84,8 +86,20 @@ export const AdminEditSitePage = () => {
   }
 
   const handleSave = async () => {
+    const polaroidImages =
+      content.polaroid.images?.filter(Boolean).length
+        ? content.polaroid.images.filter(Boolean)
+        : content.polaroid.imageUrl
+          ? [content.polaroid.imageUrl]
+          : [];
+
     const payload: SiteContent = {
       ...content,
+      polaroid: {
+        ...content.polaroid,
+        images: polaroidImages,
+        imageUrl: polaroidImages[0] || '',
+      },
       dressCode: {
         ...content.dressCode,
         colors: dressColors,
@@ -111,6 +125,8 @@ export const AdminEditSitePage = () => {
     const localPreview = URL.createObjectURL(file);
     if (type === 'polaroid') setPolaroidPreview(localPreview);
     if (type === 'venue') setVenuePreview(localPreview);
+    if (type === 'locationOne') setLocationOnePreview(localPreview);
+    if (type === 'locationTwo') setLocationTwoPreview(localPreview);
 
     try {
       const result = await uploadFile.mutateAsync({ file, type });
@@ -119,15 +135,38 @@ export const AdminEditSitePage = () => {
         if (!prev) return prev;
 
         if (type === 'polaroid' && result.url) {
+          const existingImages = prev.polaroid.images?.length
+            ? prev.polaroid.images
+            : prev.polaroid.imageUrl
+              ? [prev.polaroid.imageUrl]
+              : [];
+          const images = [...existingImages, result.url];
           return {
             ...prev,
-            polaroid: { ...prev.polaroid, imageUrl: result.url, showPhoto: true },
+            polaroid: {
+              ...prev.polaroid,
+              images,
+              imageUrl: images[0],
+              showPhoto: true,
+            },
           };
         }
         if (type === 'venue' && result.url) {
           return {
             ...prev,
             venue: { ...prev.venue, imageUrl: result.url },
+          };
+        }
+        if (type === 'locationOne' && result.url) {
+          return {
+            ...prev,
+            classicLayout: { ...prev.classicLayout, locationOneImageUrl: result.url },
+          };
+        }
+        if (type === 'locationTwo' && result.url) {
+          return {
+            ...prev,
+            classicLayout: { ...prev.classicLayout, locationTwoImageUrl: result.url },
           };
         }
         if (type === 'backgroundImage' && result.url) {
@@ -162,6 +201,14 @@ export const AdminEditSitePage = () => {
       if (type === 'venue') {
         URL.revokeObjectURL(localPreview);
         setVenuePreview(null);
+      }
+      if (type === 'locationOne') {
+        URL.revokeObjectURL(localPreview);
+        setLocationOnePreview(null);
+      }
+      if (type === 'locationTwo') {
+        URL.revokeObjectURL(localPreview);
+        setLocationTwoPreview(null);
       }
       e.target.value = '';
     }
@@ -220,6 +267,19 @@ export const AdminEditSitePage = () => {
       dressCode: {
         ...content.dressCode,
         images: (content.dressCode.images || []).filter((_, i) => i !== index),
+      },
+    });
+  };
+
+  const removePolaroidImage = (index: number) => {
+    const images = (content.polaroid.images || []).filter((_, i) => i !== index);
+    setContent({
+      ...content,
+      polaroid: {
+        ...content.polaroid,
+        images,
+        imageUrl: images[0] || '',
+        showPhoto: images.length > 0,
       },
     });
   };
@@ -389,29 +449,66 @@ export const AdminEditSitePage = () => {
                 setContent({ ...content, polaroid: { ...content.polaroid, showFrame } })
               }
             />
-            {(polaroidPreview || content.polaroid.imageUrl) && (
-              <img
-                src={polaroidPreview || resolveMediaUrl(content.polaroid.imageUrl)}
-                alt="Polaroid"
-                className="w-full max-h-64 object-cover rounded-sm"
-              />
+            <p className="text-xs text-charcoal/60">
+              Фото 1 показывается первым. Если загружено несколько фото, они плавно сменяют друг
+              друга по центру каждые 3 секунды.
+            </p>
+            {(content.polaroid.images || []).length > 0 ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {(content.polaroid.images || []).map((image, index) => (
+                  <div key={`${image}-${index}`} className="space-y-2 rounded-sm border border-brown/15 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-charcoal">
+                        Фото {index + 1}
+                        {index === 0 ? ' — показывается первым' : ' — в карусели'}
+                      </span>
+                      <span className="rounded-full bg-brown/10 px-2 py-0.5 text-xs text-charcoal/70">
+                        №{index + 1}
+                      </span>
+                    </div>
+                    <img
+                      src={
+                        polaroidPreview && index === (content.polaroid.images || []).length - 1
+                          ? polaroidPreview
+                          : resolveMediaUrl(image)
+                      }
+                      alt={`Фото пары ${index + 1}`}
+                      className="h-40 w-full rounded-sm bg-charcoal/5 object-contain"
+                    />
+                    <Button variant="outline" size="sm" onClick={() => removePolaroidImage(index)}>
+                      Удалить фото {index + 1}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              (polaroidPreview || content.polaroid.imageUrl) && (
+                <img
+                  src={polaroidPreview || resolveMediaUrl(content.polaroid.imageUrl)}
+                  alt="Polaroid"
+                  className="max-h-64 w-full rounded-sm object-contain bg-charcoal/5"
+                />
+              )
             )}
             <div>
               <Label>Загрузить фото</Label>
               <Input type="file" accept="image/*" onChange={(e) => handleUpload(e, 'polaroid')} />
+              <p className="mt-2 text-xs text-charcoal/60">Можно загрузить несколько фотографий</p>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                setContent({
-                  ...content,
-                  polaroid: { ...content.polaroid, imageUrl: '', showPhoto: false },
-                })
-              }
-            >
-              Удалить фото
-            </Button>
+            {(content.polaroid.images || []).length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setContent({
+                    ...content,
+                    polaroid: { ...content.polaroid, images: [], imageUrl: '', showPhoto: false },
+                  })
+                }
+              >
+                Удалить все фото
+              </Button>
+            )}
           </CardContent>
         </Card>
 
@@ -608,6 +705,19 @@ export const AdminEditSitePage = () => {
                 />
               </div>
 
+              <div>
+                <Label>Автор цитаты</Label>
+                <Input
+                  value={content.classicLayout.quoteAuthor}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, quoteAuthor: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
                   value={content.classicLayout.albumBadge}
@@ -643,17 +753,7 @@ export const AdminEditSitePage = () => {
                 />
               </div>
               <div className="space-y-3 rounded-sm border border-brown/15 p-4">
-                <p className="text-sm font-medium text-charcoal/80">Локация 1</p>
-                <Input
-                  value={content.classicLayout.locationOneTitle}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, locationOneTitle: e.target.value },
-                    })
-                  }
-                  placeholder="Название локации 1"
-                />
+                <p className="text-sm font-medium text-charcoal/80">Первая локация</p>
                 <Textarea
                   value={content.classicLayout.locationOneAddress}
                   onChange={(e) =>
@@ -662,7 +762,7 @@ export const AdminEditSitePage = () => {
                       classicLayout: { ...content.classicLayout, locationOneAddress: e.target.value },
                     })
                   }
-                  placeholder="Адрес локации 1"
+                  placeholder="Адрес первой локации"
                 />
                 <Input
                   value={content.classicLayout.locationOneMapUrl}
@@ -676,17 +776,7 @@ export const AdminEditSitePage = () => {
                 />
               </div>
               <div className="space-y-3 rounded-sm border border-brown/15 p-4">
-                <p className="text-sm font-medium text-charcoal/80">Локация 2</p>
-                <Input
-                  value={content.classicLayout.locationTwoTitle}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, locationTwoTitle: e.target.value },
-                    })
-                  }
-                  placeholder="Название локации 2"
-                />
+                <p className="text-sm font-medium text-charcoal/80">Вторая локация</p>
                 <Textarea
                   value={content.classicLayout.locationTwoAddress}
                   onChange={(e) =>
@@ -695,7 +785,7 @@ export const AdminEditSitePage = () => {
                       classicLayout: { ...content.classicLayout, locationTwoAddress: e.target.value },
                     })
                   }
-                  placeholder="Адрес локации 2"
+                  placeholder="Адрес второй локации"
                 />
                 <Input
                   value={content.classicLayout.locationTwoMapUrl}
@@ -914,6 +1004,126 @@ export const AdminEditSitePage = () => {
           </CardContent>
         </Card>
 
+        {selectedTemplateSlug === 'wedding_1' && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Локации</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div>
+                <Label>Заголовок секции</Label>
+                <Input
+                  value={content.classicLayout.locationLabel}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, locationLabel: e.target.value },
+                    })
+                  }
+                  placeholder="Место проведения"
+                />
+              </div>
+
+              <div className="space-y-3 rounded-sm border border-brown/15 p-4">
+                <p className="text-sm font-medium text-charcoal/80">Первая локация</p>
+                <Input
+                  value={content.classicLayout.locationOneTitle}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, locationOneTitle: e.target.value },
+                    })
+                  }
+                  placeholder="Название первой локации"
+                />
+                <Textarea
+                  value={content.classicLayout.locationOneAddress}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, locationOneAddress: e.target.value },
+                    })
+                  }
+                  placeholder="Адрес первой локации"
+                />
+                <Input
+                  value={content.classicLayout.locationOneMapUrl}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, locationOneMapUrl: e.target.value },
+                    })
+                  }
+                  placeholder="Ссылка на карту"
+                />
+                {(locationOnePreview || content.classicLayout.locationOneImageUrl) && (
+                  <img
+                    src={
+                      locationOnePreview ||
+                      resolveMediaUrl(content.classicLayout.locationOneImageUrl)
+                    }
+                    alt=""
+                    className="mx-auto size-[120px] rounded-[22px] object-cover"
+                  />
+                )}
+                <div>
+                  <Label>Декоративная картинка</Label>
+                  <Input type="file" accept="image/*" onChange={(e) => handleUpload(e, 'locationOne')} />
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-sm border border-brown/15 p-4">
+                <p className="text-sm font-medium text-charcoal/80">Вторая локация</p>
+                <Input
+                  value={content.classicLayout.locationTwoTitle}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, locationTwoTitle: e.target.value },
+                    })
+                  }
+                  placeholder="Название второй локации"
+                />
+                <Textarea
+                  value={content.classicLayout.locationTwoAddress}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, locationTwoAddress: e.target.value },
+                    })
+                  }
+                  placeholder="Адрес второй локации"
+                />
+                <Input
+                  value={content.classicLayout.locationTwoMapUrl}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, locationTwoMapUrl: e.target.value },
+                    })
+                  }
+                  placeholder="Ссылка на карту"
+                />
+                {(locationTwoPreview || content.classicLayout.locationTwoImageUrl) && (
+                  <img
+                    src={
+                      locationTwoPreview ||
+                      resolveMediaUrl(content.classicLayout.locationTwoImageUrl)
+                    }
+                    alt=""
+                    className="mx-auto size-[120px] rounded-[22px] object-cover"
+                  />
+                )}
+                <div>
+                  <Label>Декоративная картинка</Label>
+                  <Input type="file" accept="image/*" onChange={(e) => handleUpload(e, 'locationTwo')} />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {selectedTemplateSlug !== 'wedding_1' && selectedTemplateSlug !== 'classic' && (
         <Card>
           <CardHeader>
             <CardTitle>Место проведения</CardTitle>
@@ -979,6 +1189,7 @@ export const AdminEditSitePage = () => {
             </div>
           </CardContent>
         </Card>
+        )}
 
         <Card>
           <CardHeader>

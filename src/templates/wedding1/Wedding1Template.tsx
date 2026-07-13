@@ -1,28 +1,32 @@
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import '@/templates/wedding1/wedding1Fonts.css';
 import type { Site } from '@/lib/schemas';
 import { normalizeSiteContent } from '@/lib/siteContent';
 import { TemplateBackground } from '@/components/TemplateBackground';
-import { InvitationReveal, RevealBlock } from '@/components/InvitationReveal';
+import { InvitationReveal } from '@/components/InvitationReveal';
+import { Wedding1RevealBlock } from '@/templates/wedding1/components/Wedding1RevealBlock';
 import { MusicControlSection } from '@/sections/MusicControlSection';
 import { FooterSection } from '@/sections/FooterSection';
+import { Wedding1OpenScreen } from '@/templates/wedding1/components/Wedding1OpenScreen';
 import { Wedding1HeroSection } from '@/templates/wedding1/sections/Wedding1HeroSection';
 import { Wedding1LocationsSection } from '@/templates/wedding1/sections/Wedding1LocationsSection';
+import { Wedding1QuoteSection } from '@/templates/wedding1/sections/Wedding1QuoteSection';
 import { Wedding1TimingSection } from '@/templates/wedding1/sections/Wedding1TimingSection';
 import { Wedding1DressCodeSection } from '@/templates/wedding1/sections/Wedding1DressCodeSection';
 import { Wedding1RsvpSection } from '@/templates/wedding1/sections/Wedding1RsvpSection';
-import { Wedding1FaqSection } from '@/templates/wedding1/sections/Wedding1FaqSection';
+import { Wedding1CountdownSection } from '@/templates/wedding1/sections/Wedding1CountdownSection';
+import { Wedding1WhiteSection } from '@/templates/wedding1/components/Wedding1WhiteSection';
 import {
   TemplateSpacingProvider,
   wedding1Spacing,
 } from '@/templates/TemplateSpacingContext';
-import { cn } from '@/lib/utils';
-
 type Wedding1TemplateProps = {
   site: Site;
   isPlaying: boolean;
   isMuted: boolean;
   canPlayMusic: boolean;
+  onPlayMusic?: () => void;
   onToggleMusic: () => void;
   onMuteToggle: () => void;
 };
@@ -31,6 +35,7 @@ export const Wedding1Template = ({
   site,
   isPlaying,
   canPlayMusic,
+  onPlayMusic,
   onToggleMusic,
 }: Wedding1TemplateProps) => {
   const content = normalizeSiteContent(site.content);
@@ -38,72 +43,69 @@ export const Wedding1Template = ({
 
   return (
     <TemplateSpacingProvider value={wedding1Spacing}>
-      <TemplateBackground
-        backgroundImageUrl={content.backgroundImageUrl}
-        className="wedding1-theme bg-white"
-      >
+      <TemplateBackground className="wedding1-theme bg-white">
         <div className="relative min-h-screen">
           <AnimatePresence>
             {!isInvitationOpened && (
-              <Wedding1HeroSection
-                key="open-screen"
+              <Wedding1OpenScreen
+                key="wedding1-open-screen"
                 content={content}
-                isOpen={isInvitationOpened}
-                onOpen={() => setIsInvitationOpened(true)}
+                canPlayMusic={canPlayMusic}
+                onPlayMusic={onPlayMusic}
+                onOpen={() => {
+                  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                  setIsInvitationOpened(true);
+                }}
               />
             )}
           </AnimatePresence>
 
-          <div
-            className={cn(
-              'mx-auto min-h-screen max-w-[600px] border-x border-black/5 bg-white transition-all duration-700',
-              isInvitationOpened
-                ? 'opacity-100 translate-y-0'
-                : 'pointer-events-none opacity-0 translate-y-4'
-            )}
-          >
-            {isInvitationOpened && (
+          {isInvitationOpened && (
+            <div className="mx-auto min-h-screen max-w-[600px] border-x border-black/5 bg-white">
               <InvitationReveal>
-                <RevealBlock>
-                  <Wedding1HeroSection
-                    content={content}
-                    isOpen={isInvitationOpened}
-                    onOpen={() => setIsInvitationOpened(true)}
-                  />
-                </RevealBlock>
-                <RevealBlock>
+                <Wedding1RevealBlock>
+                  <Wedding1HeroSection content={content} isPhotoEngaged={isInvitationOpened} />
+                </Wedding1RevealBlock>
+                <Wedding1RevealBlock>
+                  <Wedding1QuoteSection content={content} />
+                </Wedding1RevealBlock>
+                <Wedding1RevealBlock>
                   <Wedding1LocationsSection content={content} />
-                </RevealBlock>
-                <RevealBlock>
+                </Wedding1RevealBlock>
+                <Wedding1RevealBlock>
                   <Wedding1TimingSection content={content} />
-                </RevealBlock>
-                <RevealBlock>
+                </Wedding1RevealBlock>
+                <Wedding1RevealBlock>
                   <Wedding1DressCodeSection content={content} />
-                </RevealBlock>
-                <RevealBlock>
+                </Wedding1RevealBlock>
+                <Wedding1RevealBlock>
                   <Wedding1RsvpSection slug={site.slug} content={content} />
-                </RevealBlock>
-                <RevealBlock>
-                  <Wedding1FaqSection />
-                </RevealBlock>
+                </Wedding1RevealBlock>
+                <Wedding1RevealBlock>
+                  <Wedding1CountdownSection content={content} />
+                </Wedding1RevealBlock>
                 {content.audio.showControl && (
-                  <RevealBlock>
-                    <div className="flex justify-center py-8">
-                      <MusicControlSection
-                        content={content}
-                        isPlaying={isPlaying}
-                        canPlay={canPlayMusic}
-                        onToggleMusic={onToggleMusic}
-                      />
-                    </div>
-                  </RevealBlock>
+                  <Wedding1RevealBlock>
+                    <Wedding1WhiteSection>
+                      <div className="flex justify-center py-8">
+                        <MusicControlSection
+                          content={content}
+                          isPlaying={isPlaying}
+                          canPlay={canPlayMusic}
+                          onToggleMusic={onToggleMusic}
+                        />
+                      </div>
+                    </Wedding1WhiteSection>
+                  </Wedding1RevealBlock>
                 )}
-                <RevealBlock>
-                  <FooterSection content={content} />
-                </RevealBlock>
+                <Wedding1RevealBlock>
+                  <Wedding1WhiteSection>
+                    <FooterSection content={content} />
+                  </Wedding1WhiteSection>
+                </Wedding1RevealBlock>
               </InvitationReveal>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </TemplateBackground>
     </TemplateSpacingProvider>

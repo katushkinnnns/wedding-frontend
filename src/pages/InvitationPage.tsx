@@ -58,7 +58,7 @@ export const InvitationPage = () => {
   const melodyPlaybackUrl = renderSite
     ? getMelodyPlaybackUrl(normalizeSiteContent(renderSite.content).audio)
     : '';
-  const { isPlaying, isMuted, handleToggle, handleMuteToggle, playOnce } = useAudio(
+  const { isPlaying, isMuted, handlePlay, handleToggle, handleMuteToggle, playOnce } = useAudio(
     melodyPlaybackUrl || undefined
   );
 
@@ -104,6 +104,7 @@ export const InvitationPage = () => {
               isPlaying={isPlaying}
               isMuted={isMuted}
               canPlayMusic={Boolean(melodyPlaybackUrl)}
+              onPlayMusic={handlePlay}
               onToggleMusic={handleToggle}
               onMuteToggle={handleMuteToggle}
             />

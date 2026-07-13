@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Plus, Minus } from 'lucide-react';
-import { FadeIn } from '@/components/FadeIn';
+import { Wedding1StaggerIn } from '@/templates/wedding1/components/Wedding1StaggerIn';
 import { Wedding1SectionTitle } from '@/templates/wedding1/components/Wedding1SectionTitle';
 import { defaultWedding1Faq } from '@/templates/wedding1/theme';
 import { W1_CONTAINER } from '@/templates/wedding1/theme';
@@ -33,9 +33,7 @@ export const Wedding1FaqSection = ({ items = [...defaultWedding1Faq] }: Wedding1
   return (
     <section className="bg-white py-16">
       <div className={cn(W1_CONTAINER, 'px-6')}>
-        <FadeIn>
-          <Wedding1SectionTitle className="mb-10">вопрос/ответ</Wedding1SectionTitle>
-        </FadeIn>
+        <Wedding1SectionTitle className="mb-10">вопрос/ответ</Wedding1SectionTitle>
 
         <div className="divide-y divide-black/10 border-y border-black/10">
           {items.map((item, index) => {
@@ -44,7 +42,7 @@ export const Wedding1FaqSection = ({ items = [...defaultWedding1Faq] }: Wedding1
             const buttonId = `w1-faq-button-${item.id}`;
 
             return (
-              <FadeIn key={item.id} delay={index * 0.04}>
+              <Wedding1StaggerIn key={item.id} delay={index * 0.04}>
                 <div>
                   <button
                     id={buttonId}
@@ -81,7 +79,7 @@ export const Wedding1FaqSection = ({ items = [...defaultWedding1Faq] }: Wedding1
                     </div>
                   </div>
                 </div>
-              </FadeIn>
+              </Wedding1StaggerIn>
             );
           })}
         </div>

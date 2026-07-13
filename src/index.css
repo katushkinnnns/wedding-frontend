@@ -95,24 +95,157 @@ body {
   font-family: var(--font-w1-body);
   color: #000000;
   background: #ffffff;
+  --w1-shadow-soft: 0 8px 28px rgba(110, 146, 202, 0.14);
+  --w1-shadow-luxe: 0 14px 42px rgba(110, 146, 202, 0.18);
+  --w1-pearl-border: rgba(255, 255, 255, 0.82);
+  --w1-sky-glow: rgba(121, 166, 219, 0.22);
 }
 
-.w1-torn-edge-top {
-  -webkit-mask-image: radial-gradient(circle at 12px 0, transparent 11px, black 12px);
-  -webkit-mask-size: 24px 100%;
-  -webkit-mask-repeat: repeat-x;
-  mask-image: radial-gradient(circle at 12px 0, transparent 11px, black 12px);
-  mask-size: 24px 100%;
-  mask-repeat: repeat-x;
+.w1-sky-luxe {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -10%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 60% at 10% 100%, rgba(121, 166, 219, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 50% at 95% 40%, rgba(110, 146, 202, 0.1) 0%, transparent 45%),
+    linear-gradient(180deg, #e8eef6 0%, #e5ebf2 48%, #dfe8f3 100%);
 }
 
-.w1-torn-edge-bottom {
-  -webkit-mask-image: radial-gradient(circle at 12px 100%, transparent 11px, black 12px);
-  -webkit-mask-size: 24px 100%;
-  -webkit-mask-repeat: repeat-x;
-  mask-image: radial-gradient(circle at 12px 100%, transparent 11px, black 12px);
-  mask-size: 24px 100%;
-  mask-repeat: repeat-x;
+.w1-white-luxe {
+  background:
+    radial-gradient(ellipse 100% 60% at 50% 0%, rgba(121, 166, 219, 0.06) 0%, transparent 55%),
+    #ffffff;
+}
+
+.w1-section-title-ornament {
+  position: relative;
+  padding-bottom: 0.35rem;
+}
+
+.w1-section-title-ornament::before,
+.w1-section-title-ornament::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(110, 146, 202, 0.45), transparent);
+}
+
+.w1-section-title-ornament::before {
+  bottom: -0.35rem;
+  width: min(72%, 220px);
+}
+
+.w1-section-title-ornament::after {
+  bottom: -0.7rem;
+  width: min(42%, 120px);
+  opacity: 0.55;
+}
+
+.w1-program-wave {
+  z-index: 0;
+  color: #ffffff;
+}
+
+.w1-program-wave path {
+  filter: drop-shadow(0 1px 3px rgba(110, 146, 202, 0.22));
+}
+
+.w1-luxury-card {
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--w1-shadow-luxe);
+}
+
+.w1-luxury-button {
+  box-shadow:
+    0 10px 24px rgba(121, 166, 219, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.w1-open-letters {
+  border-radius: 2px;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255, 255, 255, 0.35) 0%, transparent 60%),
+    transparent;
+}
+
+.wedding1-theme .w1-calendar-heart {
+  transform-origin: center;
+}
+
+.wedding1-theme .w1-calendar-heart--active {
+  animation: calendar-heart-pulse 1.5s ease-in-out infinite;
+}
+
+.w1-letters-panel::before,
+.w1-open-letters::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  pointer-events: none;
+}
+
+.w1-stamp {
+  filter: drop-shadow(0 10px 18px rgba(110, 146, 202, 0.28));
+}
+
+.bird-scene {
+  contain: layout style paint;
+}
+
+.bird-sprite-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bird-motion {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w1-stamp {
+    animation: none;
+  }
+
+  .bird-motion {
+    will-change: auto;
+  }
+}
+
+.bird-tilt,
+.bird-bob,
+.bird-breath,
+.bird-flap,
+.bird-head,
+.bird-tail {
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+.bird-head {
+  transform-origin: 50% 38%;
+}
+
+.bird-tail {
+  transform-origin: 58% 72%;
+}
+
+.bird-breath {
+  transform-origin: center 62%;
 }
 
 .invitation-theme {

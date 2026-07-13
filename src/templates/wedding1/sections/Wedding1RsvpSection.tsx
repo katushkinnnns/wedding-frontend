@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { useForm, type UseFormRegister } from 'react-hook-form';
 import type { RsvpQuestion, SiteContent } from '@/lib/schemas';
 import { useRsvpSubmit } from '@/hooks/useApi';
-import { FadeIn } from '@/components/FadeIn';
 import { Wedding1SectionTitle } from '@/templates/wedding1/components/Wedding1SectionTitle';
-import { Wedding1TornEdge } from '@/templates/wedding1/components/Wedding1TornEdge';
+import { Wedding1SkySection } from '@/templates/wedding1/components/Wedding1SkySection';
 import { W1_CONTAINER } from '@/templates/wedding1/theme';
 import { cn } from '@/lib/utils';
 
@@ -102,7 +101,7 @@ const Wedding1RadioGroup = ({
           <input
             type="radio"
             value={option}
-            className="mt-1 size-5 shrink-0 appearance-none rounded-full border-2 border-black/60 checked:border-black checked:bg-black checked:ring-2 checked:ring-white checked:ring-inset"
+            className="mt-1 size-5 shrink-0 appearance-none rounded-full border-2 border-black/50 bg-white checked:border-black checked:bg-black checked:ring-2 checked:ring-w1-sky checked:ring-inset"
             {...register(name, { required: 'Выберите вариант' })}
           />
           <span>{option}</span>
@@ -118,8 +117,13 @@ export const Wedding1RsvpSection = ({ slug, content }: Wedding1RsvpSectionProps)
   const [sent, setSent] = useState(() => localStorage.getItem(storageKey) === 'true');
   const mutation = useRsvpSubmit(slug);
 
-  const questions =
-    content.rsvpQuestions?.length > 0 ? content.rsvpQuestions : wedding1DefaultQuestions();
+  const questions = (
+    content.rsvpQuestions?.length > 0 ? content.rsvpQuestions : wedding1DefaultQuestions()
+  ).filter(
+    (question) =>
+      question.id !== 'giftWishes' &&
+      !question.label.toLowerCase().includes('пожелан')
+  );
 
   const {
     register,
@@ -137,36 +141,29 @@ export const Wedding1RsvpSection = ({ slug, content }: Wedding1RsvpSectionProps)
 
   if (sent) {
     return (
-      <section className="bg-white py-16">
-        <div className={cn(W1_CONTAINER, 'px-6 text-center')}>
-          <FadeIn>
-            <Wedding1SectionTitle className="mb-6">Спасибо!</Wedding1SectionTitle>
-            <p className="font-w1-body text-lg text-black/70">
-              Мы получили ваш ответ и с нетерпением ждём встречи.
-            </p>
-          </FadeIn>
+      <Wedding1SkySection waveTop showGarlandBottom>
+        <div className={cn(W1_CONTAINER, 'px-6 py-16 text-center')}>
+          <Wedding1SectionTitle accent ornament className="mb-6">
+            Спасибо!
+          </Wedding1SectionTitle>
+          <p className="font-w1-body text-lg text-black/75">
+            Мы получили ваш ответ и с нетерпением ждём встречи.
+          </p>
         </div>
-      </section>
+      </Wedding1SkySection>
     );
   }
 
   return (
-    <section className="bg-white">
-      <div className={cn(W1_CONTAINER, 'bg-w1-sky px-6 py-14')}>
-        <Wedding1TornEdge position="top" className="-mt-14 mb-10" />
-        <FadeIn>
-          <Wedding1SectionTitle className="mb-4">
-            {content.classicLayout.formLabel}
-          </Wedding1SectionTitle>
-        </FadeIn>
-      </div>
+    <Wedding1SkySection waveTop showGarlandBottom>
+      <div className={cn(W1_CONTAINER, 'px-6 pb-12 pt-12')}>
+        <Wedding1SectionTitle accent ornament className="mb-4">
+          {content.classicLayout.formLabel}
+        </Wedding1SectionTitle>
 
-      <div className={cn(W1_CONTAINER, 'px-6 pb-20 pt-10')}>
-        <FadeIn>
-          <p className="mx-auto mb-10 max-w-[340px] text-center font-w1-body text-lg leading-relaxed text-black/80">
-            Будем благодарны, если вы подтвердите своё присутствие заранее
-          </p>
-        </FadeIn>
+        <p className="mx-auto mb-10 max-w-[340px] text-center font-w1-body text-lg leading-relaxed text-black/80">
+          Будем благодарны, если вы подтвердите своё присутствие заранее
+        </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mx-auto max-w-[370px] space-y-8">
           {questions.map((question) => {
@@ -250,7 +247,7 @@ export const Wedding1RsvpSection = ({ slug, content }: Wedding1RsvpSectionProps)
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="inline-flex h-14 min-w-[150px] items-center justify-center rounded-[12px] border border-black/20 bg-white px-8 font-w1-heading text-xl text-black transition-colors hover:bg-w1-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w1-accent/40 disabled:opacity-60"
+              className="inline-flex h-14 min-w-[150px] items-center justify-center rounded-[12px] border border-white/80 bg-white px-8 font-w1-heading text-xl text-black shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60"
               aria-label="Отправить анкету"
             >
               {mutation.isPending ? 'Отправка...' : 'Отправить'}
@@ -258,6 +255,6 @@ export const Wedding1RsvpSection = ({ slug, content }: Wedding1RsvpSectionProps)
           </div>
         </form>
       </div>
-    </section>
+    </Wedding1SkySection>
   );
 };

@@ -23,6 +23,12 @@ export const useAudio = (src?: string) => {
     };
   }, [src]);
 
+  const handlePlay = useCallback(() => {
+    const howl = howlRef.current;
+    if (!howl || howl.playing()) return;
+    howl.play();
+  }, []);
+
   const handleToggle = useCallback(() => {
     const howl = howlRef.current;
     if (!howl) return;
@@ -46,5 +52,5 @@ export const useAudio = (src?: string) => {
     sound.play();
   }, []);
 
-  return { isPlaying, isMuted, handleToggle, handleMuteToggle, playOnce };
+  return { isPlaying, isMuted, handlePlay, handleToggle, handleMuteToggle, playOnce };
 };
