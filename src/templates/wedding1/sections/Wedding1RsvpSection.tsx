@@ -35,10 +35,10 @@ const wedding1DefaultQuestions = (): RsvpQuestion[] => [
   },
   {
     id: 'attendance',
-    label: 'Сможете ли вы присутствовать на торжестве?',
+    label: 'Сможете присутствовать?',
     type: 'radio',
     required: true,
-    options: ['Обязательно приду', 'К сожалению, не смогу присутствовать'],
+    options: ['С удовольствием!', 'К сожалению, не получится'],
   },
   {
     id: 'drinks',
@@ -54,6 +54,12 @@ const wedding1DefaultQuestions = (): RsvpQuestion[] => [
     required: false,
   },
 ];
+
+const toSentenceCaseRu = (value: string) => {
+  const trimmed = value.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.charAt(0).toLocaleUpperCase('ru-RU') + trimmed.slice(1).toLocaleLowerCase('ru-RU');
+};
 
 const Wedding1FieldLabel = ({ children, htmlFor }: { children: string; htmlFor?: string }) => (
   <label htmlFor={htmlFor} className="mb-3 block font-w1-heading text-2xl text-black">
@@ -96,17 +102,23 @@ const Wedding1RadioGroup = ({
   <fieldset>
     <legend className="mb-4 font-w1-heading text-2xl leading-snug text-black">{label}</legend>
     <div className="space-y-4" role="radiogroup" aria-label={label}>
-      {options.map((option) => (
-        <label key={option} className="flex cursor-pointer items-start gap-3 font-w1-body text-lg text-black">
-          <input
-            type="radio"
-            value={option}
-            className="mt-1 size-5 shrink-0 appearance-none rounded-full border-2 border-black/50 bg-white checked:border-black checked:bg-black checked:ring-2 checked:ring-w1-sky checked:ring-inset"
-            {...register(name, { required: 'Выберите вариант' })}
-          />
-          <span>{option}</span>
-        </label>
-      ))}
+      {options.map((option) => {
+        const optionLabel = toSentenceCaseRu(option);
+        return (
+          <label
+            key={option}
+            className="flex cursor-pointer items-start gap-3 font-w1-body text-lg normal-case text-black"
+          >
+            <input
+              type="radio"
+              value={optionLabel}
+              className="mt-1 size-5 shrink-0 appearance-none rounded-full border-2 border-black/50 bg-white checked:border-black checked:bg-black checked:ring-2 checked:ring-w1-sky checked:ring-inset"
+              {...register(name, { required: 'Выберите вариант' })}
+            />
+            <span className="normal-case">{optionLabel}</span>
+          </label>
+        );
+      })}
     </div>
     {error && <p className="mt-2 font-w1-body text-sm text-red-600">{error}</p>}
   </fieldset>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { usePublicSite } from '@/hooks/useApi';
 import { useOgMeta } from '@/hooks/useOgMeta';
@@ -11,14 +11,23 @@ import type { Site } from '@/lib/schemas';
 import { EnvelopeOverlay, wasEnvelopeOpened } from '@/sections/EnvelopeOverlay';
 import { TemplateRenderer } from '@/templates';
 import { InvitationLoader } from '@/components/InvitationLoader';
+import { EVE_ASSETS } from '@/templates/evening/assets';
 import { AnimatePresence, motion } from 'framer-motion';
+
+const templatesWithOwnOpenScreen = new Set(['evening', 'wedding_1']);
+
+const preloadImage = (href: string) => {
+  if (!href) return;
+  const image = new Image();
+  image.src = href;
+};
 
 export const InvitationPage = () => {
   const { slug = '' } = useParams();
   const [searchParams] = useSearchParams();
   const preview = searchParams.get('preview') === 'true';
   const forcedTemplate = searchParams.get('template');
-  const { data: site, isLoading, error } = usePublicSite(slug, preview);
+  const { data: site, isLoading, isFetched } = usePublicSite(slug, preview);
   const renderSite: Site | undefined =
     site && forcedTemplate
       ? {
@@ -30,28 +39,34 @@ export const InvitationPage = () => {
         }
       : site;
 
-  const [showContent, setShowContent] = useState(() => wasEnvelopeOpened(slug));
-  const [envelopeVisible, setEnvelopeVisible] = useState(!wasEnvelopeOpened(slug));
+  const templateSlug = forcedTemplate || renderSite?.template?.slug || '';
+  const hasOwnOpenScreen = templatesWithOwnOpenScreen.has(templateSlug);
+  const envelopeAlreadyOpened = wasEnvelopeOpened(slug);
+
+  const [envelopeDismissed, setEnvelopeDismissed] = useState(
+    () => envelopeAlreadyOpened
+  );
 
   useOgMeta(renderSite);
 
+  useLayoutEffect(() => {
+    if (hasOwnOpenScreen || envelopeAlreadyOpened) {
+      setEnvelopeDismissed(true);
+    }
+  }, [hasOwnOpenScreen, envelopeAlreadyOpened]);
+
   useEffect(() => {
     if (!renderSite) return;
-    const polaroidUrl = resolveMediaUrl(normalizeSiteContent(renderSite.content).polaroid.imageUrl);
-    if (!polaroidUrl) return;
+    const content = normalizeSiteContent(renderSite.content);
+    const polaroidUrl = resolveMediaUrl(content.polaroid.imageUrl);
+    preloadImage(polaroidUrl);
 
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'image';
-    link.href = polaroidUrl;
-    document.head.appendChild(link);
-
-    return () => {
-      if (link.parentNode) {
-        document.head.removeChild(link);
-      }
-    };
-  }, [renderSite]);
+    if (templateSlug === 'evening') {
+      preloadImage(EVE_ASSETS.curtain);
+      preloadImage(EVE_ASSETS.couplePhoto);
+      preloadImage(`${EVE_ASSETS.tornEdge}?v=2`);
+    }
+  }, [renderSite, templateSlug]);
 
   const envelopeUrl =
     resolveMediaUrl(renderSite?.content?.audio?.envelopeUrl) || '/audio/envelope.mp3';
@@ -62,11 +77,18 @@ export const InvitationPage = () => {
     melodyPlaybackUrl || undefined
   );
 
-  if (isLoading) {
+  useLayoutEffect(() => {
+    if (!renderSite) return;
+    const templateSlug = renderSite.template?.slug || 'editorial';
+    if (templateSlug === 'evening' || templateSlug === 'wedding_1') return;
+    void import('@/styles/editorialFonts.css');
+  }, [renderSite]);
+
+  if (isLoading && !renderSite) {
     return <InvitationLoader />;
   }
 
-  if (error || !renderSite) {
+  if (!renderSite && isFetched) {
     return (
       <div className="invitation-theme min-h-screen flex items-center justify-center bg-white px-6 text-center">
         <div>
@@ -77,14 +99,20 @@ export const InvitationPage = () => {
     );
   }
 
+  if (!renderSite) {
+    return <InvitationLoader />;
+  }
+
+  const showEnvelope = !hasOwnOpenScreen && !envelopeDismissed;
+  const showContent = hasOwnOpenScreen || envelopeDismissed;
+
   const handleEnvelopeOpen = () => {
-    setEnvelopeVisible(false);
-    setTimeout(() => setShowContent(true), 300);
+    setEnvelopeDismissed(true);
   };
 
   return (
-    <LenisProvider enabled={showContent}>
-      {envelopeVisible && (
+    <LenisProvider enabled={showContent && !hasOwnOpenScreen}>
+      {showEnvelope && (
         <EnvelopeOverlay
           siteSlug={slug}
           onOpen={handleEnvelopeOpen}
@@ -95,9 +123,13 @@ export const InvitationPage = () => {
         {showContent && (
           <motion.div
             key="invitation-content"
-            initial={{ opacity: 0, y: 28 }}
+            initial={hasOwnOpenScreen ? false : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={
+              hasOwnOpenScreen
+                ? { duration: 0 }
+                : { duration: 1.1, ease: [0.25, 0.1, 0.25, 1] }
+            }
           >
             <TemplateRenderer
               site={renderSite}

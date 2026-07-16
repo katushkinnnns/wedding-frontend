@@ -12,8 +12,8 @@ type TemplatePreviewModalProps = {
 
 export const TemplatePreviewModal = ({ template, onClose }: TemplatePreviewModalProps) => {
   const previewSrc = template
-    ? `/${template.demoSlug}?preview=true${
-        template.id && template.id !== 'editorial' ? `&template=${template.id}` : ''
+    ? `/${template.demoSlug}${
+        template.id && template.id !== 'editorial' ? `?template=${template.id}` : ''
       }`
     : '';
 

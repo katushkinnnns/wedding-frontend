@@ -14,15 +14,57 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 type Wedding1BirdProps = {
   landingTargetRef: RefObject<HTMLElement | null>;
   containerRef: RefObject<HTMLElement | null>;
+  /** Облако, из которого вылетает голубь */
+  startOriginRef?: RefObject<HTMLElement | null>;
+  /** Зона инициалов — не пересекать полётом */
+  avoidZoneRef?: RefObject<HTMLElement | null>;
+  /** Стартовать полёт только когда слово «Приглашение» уже в финальной позиции */
+  isLandingReady?: boolean;
 };
 
 const getSpriteFrameElements = (frameRefs: Array<HTMLImageElement | null>) =>
   frameRefs.filter((frame): frame is HTMLImageElement => frame !== null);
 
-export const Wedding1Bird = ({ landingTargetRef, containerRef }: Wedding1BirdProps) => {
+const waitForLandingTargetLayout = async (landingTarget: HTMLElement) => {
+  const measure = () => {
+    const rect = landingTarget.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
+
+  if (measure()) {
+    await new Promise<void>((resolve) => {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => resolve());
+      });
+    });
+    return;
+  }
+
+  await new Promise<void>((resolve) => {
+    let attempts = 0;
+    const tick = () => {
+      attempts += 1;
+      if (measure() || attempts > 40) {
+        resolve();
+        return;
+      }
+      window.requestAnimationFrame(tick);
+    };
+    tick();
+  });
+};
+
+export const Wedding1Bird = ({
+  landingTargetRef,
+  containerRef,
+  startOriginRef,
+  avoidZoneRef,
+  isLandingReady = true,
+}: Wedding1BirdProps) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRefs = useRef<Array<HTMLImageElement | null>>([]);
+  const hasLandedRef = useRef(false);
 
   const motionRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
@@ -79,6 +121,8 @@ export const Wedding1Bird = ({ landingTargetRef, containerRef }: Wedding1BirdPro
   };
 
   useEffect(() => {
+    if (!isLandingReady) return;
+
     const container = containerRef.current;
     const landingTarget = landingTargetRef.current;
     const root = rootRef.current;
@@ -89,6 +133,7 @@ export const Wedding1Bird = ({ landingTargetRef, containerRef }: Wedding1BirdPro
     let timelineCleanup: (() => void) | null = null;
     let idleCleanup: (() => void) | null = null;
     let ctx: gsap.Context | null = null;
+    hasLandedRef.current = false;
 
     const startAnimation = () => {
       if (disposed) return;
@@ -96,11 +141,15 @@ export const Wedding1Bird = ({ landingTargetRef, containerRef }: Wedding1BirdPro
       const elements = getElements();
       if (!elements) return;
 
-      placeBirdAtStart(elements, elements.container);
+      const startOrigin = startOriginRef?.current ?? null;
+      const avoidZone = avoidZoneRef?.current ?? null;
+
+      placeBirdAtStart(elements, elements.container, startOrigin);
 
       ctx = gsap.context(() => {
         if (prefersReducedMotion) {
           placeBirdOnLanding(elements, landingTarget);
+          hasLandedRef.current = true;
           idleCleanup = createBirdIdleLoop({
             head: elements.head,
             breath: elements.breath,
@@ -114,6 +163,11 @@ export const Wedding1Bird = ({ landingTargetRef, containerRef }: Wedding1BirdPro
         timelineCleanup = createBirdFlightTimeline({
           ...elements,
           landingTarget,
+          startOrigin,
+          avoidZone,
+          onComplete: () => {
+            hasLandedRef.current = true;
+          },
         });
       }, root);
     };
@@ -121,6 +175,7 @@ export const Wedding1Bird = ({ landingTargetRef, containerRef }: Wedding1BirdPro
     const init = async () => {
       try {
         await waitForBirdSceneReady();
+        await waitForLandingTargetLayout(landingTarget);
       } catch {
         // Продолжаем даже если preload не удался.
       }
@@ -131,13 +186,30 @@ export const Wedding1Bird = ({ landingTargetRef, containerRef }: Wedding1BirdPro
 
     init();
 
+    const handleRelayout = () => {
+      if (disposed || !hasLandedRef.current) return;
+      const elements = getElements();
+      const target = landingTargetRef.current;
+      if (!elements || !target) return;
+      placeBirdOnLanding(elements, target);
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      handleRelayout();
+    });
+    resizeObserver.observe(container);
+    resizeObserver.observe(landingTarget);
+    window.addEventListener('orientationchange', handleRelayout);
+
     return () => {
       disposed = true;
       timelineCleanup?.();
       idleCleanup?.();
       ctx?.revert();
+      resizeObserver.disconnect();
+      window.removeEventListener('orientationchange', handleRelayout);
     };
-  }, [containerRef, landingTargetRef, prefersReducedMotion]);
+  }, [containerRef, landingTargetRef, startOriginRef, avoidZoneRef, prefersReducedMotion, isLandingReady]);
 
   const renderBirdVisual = () => {
     if (BIRD_ANIMATION_CONFIG.useBirdSprite) {

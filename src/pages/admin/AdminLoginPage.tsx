@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import '@/styles/siteFonts.css';
 import { loginSchema, type LoginInput } from '@/lib/schemas';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';

@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import '@/styles/siteFonts.css';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 
 export const AdminLayout = () => (

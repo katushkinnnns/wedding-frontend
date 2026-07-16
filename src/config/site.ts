@@ -79,34 +79,9 @@ export const templatePreviews: TemplatePreview[] = [
     isAvailable: true,
   },
   {
-    id: 'classic',
-    name: 'Classic',
-    layoutLabel: 'Макет 2',
-    description:
-      'Нежный голубой макет с экраном открытия, романтичными декоративными анимациями и легкой воздушной композицией.',
-    priceLabel: 'Включён в платформу',
-    previewUrl: '/images/templates/classic-preview.jpg',
-    demoSlug: 'demo-wedding',
-    eventType: 'wedding',
-    tags: ['Классика'],
-    isAvailable: true,
-  },
-  {
-    id: 'newspaper',
-    name: 'Newspaper',
-    layoutLabel: 'Макет 3 (A/B/C)',
-    description: 'Эксклюзивный выпуск старинной газеты: первая полоса с интерактивным разворотом.',
-    priceLabel: 'Включён в платформу',
-    previewUrl: '/images/templates/classic-preview.jpg',
-    demoSlug: 'demo-wedding',
-    eventType: 'wedding',
-    tags: ['Винтаж', 'Интерактив'],
-    isAvailable: true,
-  },
-  {
     id: 'wedding_1',
     name: 'Wedding 1',
-    layoutLabel: 'Макет 4',
+    layoutLabel: 'Макет 2',
     description:
       'Нежный голубой макет с экраном открытия, полароидом, календарём, локациями, таймингом, дресс-кодом, RSVP и обратным отсчётом.',
     priceLabel: 'Включён в платформу',
@@ -117,26 +92,17 @@ export const templatePreviews: TemplatePreview[] = [
     isAvailable: true,
   },
   {
-    id: 'garden',
-    name: 'Garden',
-    layoutLabel: 'Макет 3',
-    description: 'Лёгкое настроение загородного торжества — зелень, натуральные оттенки, воздушная композиция.',
-    priceLabel: 'Скоро',
-    previewUrl: '/images/templates/garden-preview.jpg',
-    eventType: 'wedding',
-    tags: ['Загород'],
-    isAvailable: false,
-  },
-  {
     id: 'evening',
-    name: 'Evening',
-    layoutLabel: 'Макет 4',
-    description: 'Вечерний формат с глубокими тонами и акцентом на атмосферу candlelight-церемонии.',
-    priceLabel: 'Скоро',
-    previewUrl: '/images/templates/evening-preview.jpg',
+    name: 'Crimson',
+    layoutLabel: 'Макет 3',
+    description:
+      'Драматичный красно-чёрный макет с экраном открытия, календарём, локациями, дресс-кодом, RSVP, чатом гостей и обратным отсчётом.',
+    priceLabel: 'Включён в платформу',
+    previewUrl: '/images/templates/evening/open-bg.jpg',
+    demoSlug: 'demo-wedding',
     eventType: 'wedding',
-    tags: ['Вечер'],
-    isAvailable: false,
+    tags: ['Красный', 'Драма'],
+    isAvailable: true,
   },
   {
     id: 'birthday-round',
@@ -202,6 +168,18 @@ export const templatesByEvent = eventCategories.reduce(
   },
   {} as Record<EventType, TemplatePreview[]>
 );
+
+/** Подпись шаблона как на главной: «Макет N — Name» */
+export const getTemplateCatalogLabel = (slugOrId: string, fallbackName?: string) => {
+  const preview = templatePreviews.find(
+    (template) => template.id === slugOrId || template.name === slugOrId
+  );
+  if (!preview) return fallbackName || slugOrId;
+  return `${preview.layoutLabel} — ${preview.name}`;
+};
+
+export const getTemplatePreviewBySlug = (slug: string) =>
+  templatePreviews.find((template) => template.id === slug);
 
 export type FaqItem = {
   id: string;

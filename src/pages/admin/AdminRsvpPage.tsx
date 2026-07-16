@@ -46,7 +46,7 @@ export const AdminRsvpPage = () => {
                 <CardTitle className="text-lg flex justify-between">
                   <span>{r.firstName} {r.lastName}</span>
                   <span className={`text-sm font-normal ${r.attendance === 'yes' ? 'text-green-700' : 'text-charcoal/50'}`}>
-                    {r.attendance === 'yes' ? 'Приду' : 'Не приду'}
+                    {r.attendance === 'yes' ? 'С удовольствием!' : 'К сожалению, не получится'}
                   </span>
                 </CardTitle>
               </CardHeader>

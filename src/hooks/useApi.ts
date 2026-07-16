@@ -1,12 +1,20 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { readPublicSiteCache, writePublicSiteCache } from '@/lib/publicSiteCache';
 import type { CreateSiteInput, RsvpInput } from '@/lib/schemas';
 
 export const usePublicSite = (slug: string, preview = false) =>
   useQuery({
     queryKey: ['site', slug, preview],
-    queryFn: () => api.getPublicSite(slug, preview),
+    queryFn: async () => {
+      const site = await api.getPublicSite(slug, preview);
+      writePublicSiteCache(slug, preview, site);
+      return site;
+    },
     enabled: Boolean(slug),
+    placeholderData: () => readPublicSiteCache(slug, preview),
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
   });
 
 export const useSites = () =>

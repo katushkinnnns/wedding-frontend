@@ -12,6 +12,12 @@
   --color-w1-sky: #e5ebf2;
   --color-w1-accent: #6e92ca;
   --color-w1-button: #79a6db;
+  --color-eve-red: #8a1a2e;
+  --color-eve-black: #0a0a0a;
+  --font-eve-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-eve-body: "Forum", Georgia, serif;
+  --font-eve-script: "Great Vibes", cursive;
+  --font-eve-title: "Marck Script", cursive;
   --font-heading: "Cormorant Garamond", Georgia, serif;
   --font-body: "Manrope", system-ui, sans-serif;
   --font-accent: "Nunito", system-ui, sans-serif;
@@ -89,6 +95,644 @@ body {
 
 .font-w1-body {
   font-family: var(--font-w1-body);
+}
+
+.font-eve-display {
+  font-family: var(--font-eve-display);
+}
+
+.font-eve-body {
+  font-family: var(--font-eve-body);
+}
+
+.font-eve-script {
+  font-family: var(--font-eve-script);
+}
+
+.font-eve-title {
+  font-family: var(--font-eve-title);
+}
+
+.evening-theme {
+  font-family: var(--font-eve-body);
+  color: #ffffff;
+  background: var(--color-eve-black);
+}
+
+.evening-theme .eve-calendar-heart {
+  transform-origin: center;
+}
+
+.evening-theme .eve-calendar-heart--pulse {
+  animation: eve-calendar-heart-pulse 1.55s ease-in-out infinite;
+  filter: drop-shadow(0 10px 28px rgba(138, 26, 46, 0.45));
+}
+
+@keyframes eve-calendar-heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evening-theme .eve-calendar-heart--pulse {
+    animation: none;
+  }
+}
+
+/* На телефонах пульс отключён — filter/scale infinite лагают при скролле */
+@media (max-width: 768px) {
+  .evening-theme .eve-calendar-heart--pulse {
+    animation: none;
+  }
+}
+
+.eve-metal-button {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(245, 230, 179, 0.75);
+  border-radius: 999px;
+  background-color: #c9962a;
+  background-image:
+    /* редкие узкие зеркальные полосы — не частая сетка */
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 18%,
+      rgba(255, 249, 214, 0.12) 22%,
+      transparent 26%,
+      transparent 48%,
+      rgba(255, 249, 214, 0.1) 52%,
+      transparent 56%,
+      transparent 78%,
+      rgba(255, 249, 214, 0.08) 84%,
+      transparent 88%,
+      transparent 100%
+    ),
+    /* края светлее, центр глубже */
+    radial-gradient(
+      130% 160% at 50% 48%,
+      #a7741f 0%,
+      #c9962a 28%,
+      #d4af37 52%,
+      #ebcf82 78%,
+      #f5e6b3 100%
+    ),
+    /* шампань-металл: меньше чистого #D4AF37 в площади */
+    linear-gradient(
+      168deg,
+      #fff9d6 0%,
+      #f5e6b3 10%,
+      #ebcf82 22%,
+      #d4af37 38%,
+      #c9962a 50%,
+      #a7741f 60%,
+      #7d5413 68%,
+      #a7741f 76%,
+      #ebcf82 88%,
+      #f5e6b3 96%,
+      #fff9d6 100%
+    );
+  box-shadow:
+    /* двойная рамка */
+    inset 0 0 0 2px #c9962a,
+    inset 0 0 0 2.5px rgba(255, 249, 214, 0.72),
+    /* яркий тонкий rim сверху */
+    inset 0 1px 0 rgba(255, 249, 214, 0.98),
+    inset 0 2px 2px rgba(255, 249, 214, 0.28),
+    /* бронза снизу */
+    inset 0 -1px 0 rgba(167, 116, 31, 0.55),
+    inset 0 -10px 16px -8px rgba(125, 84, 19, 0.38),
+    /* объём: верх — белый, низ — бронза */
+    inset 0 12px 18px -10px rgba(255, 249, 214, 0.32),
+    inset 0 -14px 20px -10px rgba(125, 84, 19, 0.3),
+    /* почти незаметное тёплое гало — без неонового glow */
+    0 0 12px rgba(235, 207, 130, 0.18),
+    0 0 22px rgba(201, 150, 42, 0.1);
+  color: #4a3a1a;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  will-change: transform;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.45s ease,
+    border-color 0.45s ease,
+    filter 0.45s ease;
+  transform: scale(1);
+  transform-origin: center center;
+  filter: brightness(1) contrast(1.03) saturate(0.92);
+}
+
+.eve-metal-button__noise,
+.eve-metal-button__sheen,
+.eve-metal-button__glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.eve-metal-button__noise {
+  z-index: 1;
+  opacity: 0.025;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.25) 0 0.4px,
+      transparent 0.4px 4px
+    );
+  background-size: 140px 140px, 8px 100%;
+  mix-blend-mode: soft-light;
+}
+
+.eve-metal-button__sheen {
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 20%,
+    rgba(255, 249, 214, 0.1) 24%,
+    transparent 28%,
+    transparent 50%,
+    rgba(255, 249, 214, 0.08) 54%,
+    transparent 58%,
+    transparent 100%
+  );
+  opacity: 0.4;
+  mix-blend-mode: soft-light;
+}
+
+.eve-metal-button__glint {
+  z-index: 3;
+  overflow: hidden;
+}
+
+.eve-metal-button__glint::before {
+  content: '';
+  position: absolute;
+  top: -45%;
+  left: 0;
+  width: 15px;
+  height: 190%;
+  border-radius: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 249, 214, 0.08) 20%,
+    rgba(255, 249, 214, 0.35) 42%,
+    rgba(255, 255, 255, 0.7) 50%,
+    rgba(255, 249, 214, 0.35) 58%,
+    rgba(235, 207, 130, 0.12) 80%,
+    transparent 100%
+  );
+  filter: blur(2.2px);
+  box-shadow:
+    0 0 8px 1px rgba(255, 249, 214, 0.22),
+    0 0 16px 3px rgba(235, 207, 130, 0.12);
+  transform: translateX(-180%) rotate(25deg);
+  opacity: 0;
+  animation: eve-sunbeam 7.5s ease-in-out infinite;
+}
+
+.eve-metal-button__label {
+  position: relative;
+  z-index: 4;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.62rem, 5.2cqi, 0.95rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow:
+    0 1px 1px rgba(90, 58, 16, 0.28),
+    0 0.5px 0 rgba(125, 84, 19, 0.15);
+  white-space: nowrap;
+}
+
+.eve-metal-button:hover {
+  transform: scale(1.03);
+  filter: brightness(1.05) contrast(1.04) saturate(0.96);
+  border-color: rgba(255, 249, 214, 0.9);
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 18%,
+      rgba(255, 249, 214, 0.16) 22%,
+      transparent 26%,
+      transparent 48%,
+      rgba(255, 249, 214, 0.14) 52%,
+      transparent 56%,
+      transparent 78%,
+      rgba(255, 249, 214, 0.1) 84%,
+      transparent 88%,
+      transparent 100%
+    ),
+    radial-gradient(
+      130% 160% at 50% 48%,
+      #c9962a 0%,
+      #d4af37 30%,
+      #ebcf82 58%,
+      #f5e6b3 82%,
+      #fff9d6 100%
+    ),
+    linear-gradient(
+      168deg,
+      #fff9d6 0%,
+      #f5e6b3 10%,
+      #ebcf82 22%,
+      #d4af37 38%,
+      #c9962a 50%,
+      #a7741f 58%,
+      #c9962a 70%,
+      #ebcf82 84%,
+      #f5e6b3 94%,
+      #fff9d6 100%
+    );
+  box-shadow:
+    inset 0 0 0 2px #c9962a,
+    inset 0 0 0 2.5px rgba(255, 249, 214, 0.88),
+    inset 0 1px 0 rgba(255, 249, 214, 1),
+    inset 0 2px 2px rgba(255, 249, 214, 0.4),
+    inset 0 -1px 0 rgba(167, 116, 31, 0.45),
+    inset 0 -10px 16px -8px rgba(125, 84, 19, 0.3),
+    inset 0 14px 20px -10px rgba(255, 249, 214, 0.4),
+    inset 0 -14px 22px -10px rgba(125, 84, 19, 0.24),
+    0 0 0 1px rgba(255, 249, 214, 0.28),
+    0 0 14px rgba(235, 207, 130, 0.28),
+    0 0 28px rgba(212, 175, 55, 0.14);
+}
+
+.eve-metal-button:hover .eve-metal-button__sheen {
+  opacity: 0.65;
+}
+
+.eve-metal-button:hover .eve-metal-button__glint::before {
+  animation: eve-sunbeam-hover 1.3s ease-in-out forwards;
+}
+
+.eve-metal-button:active {
+  transform: scale(1.01);
+}
+
+.eve-metal-button:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px #c9962a,
+    inset 0 0 0 2.5px rgba(255, 249, 214, 0.85),
+    inset 0 1px 0 rgba(255, 249, 214, 0.95),
+    inset 0 12px 18px -10px rgba(255, 249, 214, 0.32),
+    inset 0 -14px 20px -10px rgba(125, 84, 19, 0.28),
+    0 0 0 1px rgba(235, 207, 130, 0.35),
+    0 0 20px rgba(212, 175, 55, 0.22);
+}
+
+/*
+  Красная кнопка экрана открытия — те же габариты, что у eve-metal-button:
+  h 48px, px 16px, pill, label Cormorant uppercase clamp(0.62rem, 5.2cqi, 0.95rem).
+  Цвет фона — eve-red (#8a1a2e) основного приглашения.
+*/
+.eve-red-button {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 210, 210, 0.42);
+  border-radius: 999px;
+  background-color: var(--color-eve-red);
+  background-image: linear-gradient(
+    168deg,
+    #c43a52 0%,
+    #a8243a 16%,
+    #8a1a2e 48%,
+    #6a1224 68%,
+    #5c0312 78%,
+    #8a1a2e 92%,
+    #a8243a 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 220, 0.35),
+    inset 0 -1px 0 rgba(60, 3, 16, 0.6),
+    inset 0 10px 16px -10px rgba(255, 200, 200, 0.12),
+    inset 0 -12px 18px -10px rgba(40, 2, 10, 0.35),
+    0 4px 16px rgba(0, 0, 0, 0.38);
+  color: #ffffff;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.45s ease,
+    border-color 0.45s ease,
+    filter 0.45s ease;
+  transform: scale(1);
+  transform-origin: center center;
+}
+
+.eve-red-button__label {
+  position: relative;
+  z-index: 1;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.62rem, 5.2cqi, 0.95rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(40, 2, 10, 0.45);
+  white-space: nowrap;
+}
+
+.eve-red-button:hover {
+  transform: scale(1.03);
+  filter: brightness(1.06);
+  border-color: rgba(255, 230, 230, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 230, 0.45),
+    inset 0 -1px 0 rgba(60, 3, 16, 0.5),
+    inset 0 12px 18px -10px rgba(255, 200, 200, 0.18),
+    inset 0 -12px 18px -10px rgba(40, 2, 10, 0.28),
+    0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+.eve-red-button:active {
+  transform: scale(1.01);
+}
+
+.eve-red-button:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 230, 0.4),
+    inset 0 -1px 0 rgba(60, 3, 16, 0.5),
+    0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 4px 16px rgba(0, 0, 0, 0.38);
+}
+
+.eve-open-key {
+  position: relative;
+  display: block;
+  width: clamp(5.5rem, 23vw, 7.6rem);
+  height: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.eve-open-key__aura {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 0;
+  width: 155%;
+  height: 88%;
+  margin-left: -77.5%;
+  margin-top: -44%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 55% 48% at 50% 42%,
+    rgba(255, 249, 214, 0.55) 0%,
+    rgba(235, 207, 130, 0.38) 28%,
+    rgba(212, 175, 55, 0.2) 52%,
+    transparent 72%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.eve-open-key__img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 16px rgba(212, 175, 55, 0.5))
+    drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.eve-open-key__glint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.eve-open-key__glint::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: 0;
+  width: 16px;
+  height: 180%;
+  border-radius: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 249, 214, 0.2) 30%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(235, 207, 130, 0.25) 70%,
+    transparent 100%
+  );
+  filter: blur(1.5px);
+  transform: translateX(-200%) rotate(22deg);
+}
+
+.eve-open-key--idle .eve-open-key__aura {
+  animation: eve-open-key-pulse 1.9s ease-in-out infinite;
+}
+
+.eve-open-key--idle:hover {
+  transform: scale(1.05);
+}
+
+.eve-open-key--idle:hover .eve-open-key__glint {
+  opacity: 1;
+}
+
+.eve-open-key--idle:hover .eve-open-key__glint::before {
+  animation: eve-open-key-glint-hover 1.15s ease-in-out forwards;
+}
+
+.eve-open-key:focus-visible {
+  outline: none;
+}
+
+.eve-open-key:focus-visible .eve-open-key__img {
+  filter:
+    drop-shadow(0 0 0 2px rgba(255, 249, 214, 0.85))
+    drop-shadow(0 0 18px rgba(212, 175, 55, 0.55))
+    drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+}
+
+.eve-open-key:disabled {
+  cursor: default;
+}
+
+.eve-open-key:disabled .eve-open-key__aura {
+  animation: none;
+}
+
+@keyframes eve-open-key-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes eve-open-key-glint-hover {
+  0% {
+    transform: translateX(-220%) rotate(22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(560%) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evening-theme .eve-open-key--idle .eve-open-key__aura,
+  .evening-theme .eve-open-key--idle:hover .eve-open-key__glint::before {
+    animation: none;
+  }
+
+  .evening-theme .eve-open-key--idle .eve-open-key__aura {
+    opacity: 0.85;
+  }
+}
+
+/* блик: ~1.3с проход, цикл 7.5с — спокойнее */
+@keyframes eve-sunbeam {
+  0% {
+    transform: translateX(-200%) rotate(25deg);
+    opacity: 0;
+  }
+  3% {
+    opacity: 0.15;
+  }
+  9% {
+    opacity: 0.68;
+  }
+  14% {
+    opacity: 0.2;
+  }
+  18% {
+    transform: translateX(560%) rotate(25deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(560%) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+@keyframes eve-sunbeam-hover {
+  0% {
+    transform: translateX(-200%) rotate(25deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.2;
+  }
+  48% {
+    opacity: 0.72;
+  }
+  78% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: translateX(560%) rotate(25deg);
+    opacity: 0;
+  }
+}
+.eve-gold-star-spark {
+  transform-origin: center;
+  filter: drop-shadow(0 0 3px rgba(227, 197, 107, 0.65))
+    drop-shadow(0 0 8px rgba(242, 226, 168, 0.35));
+  animation: eve-star-sway 2.4s ease-in-out infinite;
+}
+
+.eve-gold-star-spark--slow {
+  animation-duration: 3.2s;
+}
+
+.eve-gold-star-spark--delay {
+  animation-delay: 0.55s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eve-gold-star-spark,
+  .eve-gold-star-spark--slow,
+  .eve-gold-star-spark--delay {
+    animation: none;
+  }
+}
+
+@keyframes eve-star-sway {
+  0%,
+  100% {
+    transform: rotate(-14deg) scale(1);
+    filter: drop-shadow(0 0 2px rgba(227, 197, 107, 0.45))
+      drop-shadow(0 0 5px rgba(242, 226, 168, 0.2));
+  }
+  50% {
+    transform: rotate(14deg) scale(1.08);
+    filter: drop-shadow(0 0 6px rgba(227, 197, 107, 0.9))
+      drop-shadow(0 0 14px rgba(242, 226, 168, 0.5));
+  }
+}
+
+@keyframes eve-star-twinkle {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(227, 197, 107, 0.45))
+      drop-shadow(0 0 5px rgba(242, 226, 168, 0.2));
+  }
+  50% {
+    filter: drop-shadow(0 0 5px rgba(227, 197, 107, 0.85))
+      drop-shadow(0 0 12px rgba(242, 226, 168, 0.45));
+  }
 }
 
 .wedding1-theme {
@@ -333,48 +977,6 @@ body {
 .invitation-theme .calendar-heart {
   animation: calendar-heart-pulse 1.5s ease-in-out infinite;
   transform-origin: center;
-}
-
-.invitation-theme.classic-theme {
-  color: #1f1f1f;
-  background: #f7f7f4;
-}
-
-.invitation-theme.classic-theme .invite-title {
-  font-family: var(--font-invite-script);
-  font-style: normal;
-  letter-spacing: 0;
-  color: #111111;
-}
-
-.invitation-theme.classic-theme .invite-body,
-.invitation-theme.classic-theme .invite-ui,
-.invitation-theme.classic-theme .invite-label,
-.invitation-theme.classic-theme label,
-.invitation-theme.classic-theme legend {
-  color: #1a1a1a;
-}
-
-.invitation-theme.classic-theme .invite-label {
-  letter-spacing: 0.22em;
-}
-
-.invitation-theme.classic-theme button.bg-cosmos {
-  background-color: #111111;
-  color: #ffffff;
-}
-
-.invitation-theme.classic-theme button.bg-cosmos:hover {
-  background-color: #2a2a2a;
-}
-
-.invitation-theme.classic-theme button.border {
-  border-color: #1a1a1a;
-  color: #1a1a1a;
-}
-
-.invitation-theme.classic-theme button.border:hover {
-  background-color: rgba(26, 26, 26, 0.05);
 }
 
 @media (min-width: 768px) {

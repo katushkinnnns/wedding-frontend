@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '@/styles/siteFonts.css';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { LandingHero } from '@/components/landing/LandingHero';

@@ -1,0 +1,184 @@
+/*
+  Evening — шрифты макета (Google Fonts):
+  Oswald        — крупные заголовки (аналог Arial)
+  Forum         — основной текст
+  Great Vibes   — подпись молодожёнов, заголовок обращения
+  Marck Script  — каллиграфическое обращение (legacy)
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Forum&family=Great+Vibes&family=Marck+Script&family=Oswald:wght@300;400;500;600;700&display=swap');
+
+.evening-theme {
+  --font-eve-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-eve-body: "Forum", Georgia, serif;
+  --font-eve-script: "Great Vibes", cursive;
+  --font-eve-title: "Marck Script", cursive;
+  --eve-red: #8a1a2e;
+  --eve-black: #0a0a0a;
+}
+
+.evening-theme .font-eve-display {
+  font-family: var(--font-eve-display);
+}
+
+.evening-theme .font-eve-body {
+  font-family: var(--font-eve-body);
+}
+
+.evening-theme .font-eve-script {
+  font-family: var(--font-eve-script);
+}
+
+.evening-theme .font-eve-title {
+  font-family: var(--font-eve-title);
+}
+
+/* Каллиграфический заголовок обращения (Marck Script) */
+.evening-theme .eve-greeting-calligraphy {
+  font-family: var(--font-eve-title);
+  color: #fff8f4;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.45),
+    1px 2px 0 rgba(138, 26, 46, 0.9),
+    2px 4px 0 rgba(100, 18, 38, 0.55),
+    0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* 3D-экструзия для заголовка обращения */
+.evening-theme .eve-title-3d {
+  color: #ffffff;
+  text-shadow:
+    -1px -1px 0 rgba(255, 255, 255, 0.38),
+    1px 1px 0 rgba(92, 3, 18, 0.95),
+    2px 2px 0 rgba(82, 3, 16, 0.68),
+    3px 3px 0 rgba(72, 2, 14, 0.58),
+    4px 4px 0 rgba(62, 1, 12, 0.45),
+    6px 6px 16px rgba(0, 0, 0, 0.55),
+    0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+/* Лёгкое покачивание обручальных колец */
+.evening-theme .eve-wedding-rings-sway {
+  transform-origin: 55% 55%;
+  animation: eve-wedding-rings-sway 4.8s ease-in-out infinite;
+}
+
+@keyframes eve-wedding-rings-sway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evening-theme .eve-wedding-rings-sway {
+    animation: none;
+  }
+}
+
+/* На телефонах бесконечные анимации отключены — меньше нагрузки на GPU */
+@media (max-width: 768px) {
+  .evening-theme .eve-wedding-rings-sway {
+    animation: none;
+  }
+}
+
+/* Атласный свотч — реальный шелковистый блик (анизотропная полоса света) */
+.evening-theme .eve-satin-swatch {
+  --satin-angle: 32deg;
+  --satin-shift: 50%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--satin-color, #c9b8a8);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 5px 16px rgba(0, 0, 0, 0.32);
+}
+
+/* Объём ткани: мягкие поля / углубления */
+.evening-theme .eve-satin-swatch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse 85% 70% at 70% 78%,
+      rgba(0, 0, 0, 0.38) 0%,
+      rgba(0, 0, 0, 0.12) 40%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 22% 18%,
+      rgba(255, 255, 255, 0.28) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      transparent 35%,
+      transparent 55%,
+      rgba(0, 0, 0, 0.18) 100%
+    );
+  pointer-events: none;
+}
+
+/* Главный атласный блик — узкая «шёлковая» световая лента */
+.evening-theme .eve-satin-swatch::after {
+  content: '';
+  position: absolute;
+  top: -55%;
+  left: -55%;
+  width: 210%;
+  height: 210%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent calc(var(--satin-shift) - 14%),
+    rgba(255, 255, 255, 0.04) calc(var(--satin-shift) - 9%),
+    rgba(255, 255, 255, 0.22) calc(var(--satin-shift) - 4.5%),
+    rgba(255, 255, 255, 0.75) calc(var(--satin-shift) - 1.2%),
+    rgba(255, 255, 255, 0.98) var(--satin-shift),
+    rgba(255, 255, 255, 0.7) calc(var(--satin-shift) + 1.2%),
+    rgba(255, 255, 255, 0.2) calc(var(--satin-shift) + 4.5%),
+    rgba(255, 255, 255, 0.04) calc(var(--satin-shift) + 9%),
+    transparent calc(var(--satin-shift) + 14%),
+    transparent 100%
+  );
+  transform: rotate(var(--satin-angle));
+  filter: blur(0.55px);
+  mix-blend-mode: soft-light;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.evening-theme .eve-satin-swatch__core {
+  position: absolute;
+  top: -55%;
+  left: -55%;
+  width: 210%;
+  height: 210%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent calc(var(--satin-shift) - 3%),
+    rgba(255, 255, 255, 0.55) calc(var(--satin-shift) - 0.6%),
+    rgba(255, 255, 255, 0.95) var(--satin-shift),
+    rgba(255, 255, 255, 0.5) calc(var(--satin-shift) + 0.6%),
+    transparent calc(var(--satin-shift) + 3%),
+    transparent 100%
+  );
+  transform: rotate(var(--satin-angle));
+  filter: blur(0.35px);
+  mix-blend-mode: overlay;
+  opacity: 0.85;
+  pointer-events: none;
+}

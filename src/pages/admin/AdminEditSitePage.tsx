@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { RsvpQuestion, SiteContent } from '@/lib/schemas';
 import { resolveMediaUrl } from '@/lib/api';
 import { defaultRsvpQuestions, normalizeSiteContent } from '@/lib/siteContent';
+import { getTemplateCatalogLabel, templatePreviews } from '@/config/site';
 
 const DRESS_COLOR_PRESETS = [
   { label: 'Коричневый', hex: '#7A5C45' },
@@ -288,6 +289,17 @@ export const AdminEditSitePage = () => {
     (preset, index) => content.dressCode.colors[index] || preset.hex
   );
   const selectedTemplateSlug = templates?.find((template) => template.id === templateId)?.slug;
+  const isWedding1Template = selectedTemplateSlug === 'wedding_1';
+  const isEveningTemplate = selectedTemplateSlug === 'evening';
+  const usesClassicLocations = isWedding1Template || isEveningTemplate;
+
+  const catalogOrderedTemplates = [...(templates || [])].sort((a, b) => {
+    const orderA = templatePreviews.findIndex((preview) => preview.id === a.slug);
+    const orderB = templatePreviews.findIndex((preview) => preview.id === b.slug);
+    const safeA = orderA === -1 ? Number.MAX_SAFE_INTEGER : orderA;
+    const safeB = orderB === -1 ? Number.MAX_SAFE_INTEGER : orderB;
+    return safeA - safeB;
+  });
 
   const handleApplyDressPalette = () => {
     setContent({
@@ -337,12 +349,18 @@ export const AdminEditSitePage = () => {
                 value={templateId}
                 onChange={(e) => setTemplateId(e.target.value)}
               >
-                {templates?.map((t) => (
+                {catalogOrderedTemplates.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.name}
+                    {getTemplateCatalogLabel(t.slug, t.name)}
                   </option>
                 ))}
               </select>
+              {selectedTemplateSlug && (
+                <p className="mt-2 text-xs text-charcoal/60">
+                  {templatePreviews.find((preview) => preview.id === selectedTemplateSlug)
+                    ?.description || ''}
+                </p>
+              )}
             </div>
             <div>
               <Label>Имена молодожёнов</Label>
@@ -432,26 +450,33 @@ export const AdminEditSitePage = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Фото в рамке (полароид)</CardTitle>
+            <CardTitle>
+              {isEveningTemplate ? 'Фото пары (после занавеса)' : 'Фото в рамке (полароид)'}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Toggle
-              label="Показывать фото"
-              checked={content.polaroid.showPhoto}
-              onChange={(showPhoto) =>
-                setContent({ ...content, polaroid: { ...content.polaroid, showPhoto } })
-              }
-            />
-            <Toggle
-              label="Показывать рамку полароида"
-              checked={content.polaroid.showFrame}
-              onChange={(showFrame) =>
-                setContent({ ...content, polaroid: { ...content.polaroid, showFrame } })
-              }
-            />
+            {!isEveningTemplate && (
+              <>
+                <Toggle
+                  label="Показывать фото"
+                  checked={content.polaroid.showPhoto}
+                  onChange={(showPhoto) =>
+                    setContent({ ...content, polaroid: { ...content.polaroid, showPhoto } })
+                  }
+                />
+                <Toggle
+                  label="Показывать рамку полароида"
+                  checked={content.polaroid.showFrame}
+                  onChange={(showFrame) =>
+                    setContent({ ...content, polaroid: { ...content.polaroid, showFrame } })
+                  }
+                />
+              </>
+            )}
             <p className="text-xs text-charcoal/60">
-              Фото 1 показывается первым. Если загружено несколько фото, они плавно сменяют друг
-              друга по центру каждые 3 секунды.
+              {isEveningTemplate
+                ? 'Первое фото показывается за занавесом после нажатия «Открыть приглашение». Загрузите портрет пары (вертикальный кадр лучше всего).'
+                : 'Фото 1 показывается первым. Если загружено несколько фото, они плавно сменяют друг друга по центру каждые 3 секунды.'}
             </p>
             {(content.polaroid.images || []).length > 0 ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -490,11 +515,15 @@ export const AdminEditSitePage = () => {
                 />
               )
             )}
-            <div>
-              <Label>Загрузить фото</Label>
-              <Input type="file" accept="image/*" onChange={(e) => handleUpload(e, 'polaroid')} />
-              <p className="mt-2 text-xs text-charcoal/60">Можно загрузить несколько фотографий</p>
-            </div>
+                <div>
+                  <Label>{isEveningTemplate ? 'Загрузить фото пары' : 'Загрузить фото'}</Label>
+                  <Input type="file" accept="image/*" onChange={(e) => handleUpload(e, 'polaroid')} />
+                  <p className="mt-2 text-xs text-charcoal/60">
+                    {isEveningTemplate
+                      ? 'Рекомендуется одно основное фото. Можно добавить ещё — в hero используется первое.'
+                      : 'Можно загрузить несколько фотографий'}
+                  </p>
+                </div>
             {(content.polaroid.images || []).length > 0 && (
               <Button
                 variant="outline"
@@ -582,326 +611,6 @@ export const AdminEditSitePage = () => {
             <p className="text-xs text-charcoal/40 mt-2">Абзацы разделяйте пустой строкой</p>
           </CardContent>
         </Card>
-
-        {selectedTemplateSlug === 'classic' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Макет 2: отдельные тексты и структура</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <Label>Экран открытия — подсказка</Label>
-                  <Input
-                    value={content.classicLayout.openScreenPrompt}
-                    onChange={(e) =>
-                      setContent({
-                        ...content,
-                        classicLayout: { ...content.classicLayout, openScreenPrompt: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <Label>Экран открытия — кнопка</Label>
-                  <Input
-                    value={content.classicLayout.openButtonLabel}
-                    onChange={(e) =>
-                      setContent({
-                        ...content,
-                        classicLayout: { ...content.classicLayout, openButtonLabel: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label>Заголовок вступительного блока</Label>
-                <Input
-                  value={content.classicLayout.invitationTitle}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, invitationTitle: e.target.value },
-                    })
-                  }
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Input
-                  value={content.classicLayout.waitingLabel}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, waitingLabel: e.target.value },
-                    })
-                  }
-                  placeholder="Лейбл даты (Мы ждём вас)"
-                />
-                <Input
-                  value={content.classicLayout.locationLabel}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, locationLabel: e.target.value },
-                    })
-                  }
-                  placeholder="Лейбл локации"
-                />
-                <Input
-                  value={content.classicLayout.timingLabel}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, timingLabel: e.target.value },
-                    })
-                  }
-                  placeholder="Лейбл тайминга"
-                />
-                <Input
-                  value={content.classicLayout.wishesLabel}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, wishesLabel: e.target.value },
-                    })
-                  }
-                  placeholder="Лейбл пожеланий"
-                />
-                <Input
-                  value={content.classicLayout.contactsLabel}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, contactsLabel: e.target.value },
-                    })
-                  }
-                  placeholder="Лейбл контактов"
-                />
-                <Input
-                  value={content.classicLayout.formLabel}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, formLabel: e.target.value },
-                    })
-                  }
-                  placeholder="Лейбл анкеты"
-                />
-              </div>
-
-              <div>
-                <Label>Цитата в центре страницы</Label>
-                <Input
-                  value={content.classicLayout.quoteText}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, quoteText: e.target.value },
-                    })
-                  }
-                />
-              </div>
-
-              <div>
-                <Label>Автор цитаты</Label>
-                <Input
-                  value={content.classicLayout.quoteAuthor}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, quoteAuthor: e.target.value },
-                    })
-                  }
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Input
-                  value={content.classicLayout.albumBadge}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, albumBadge: e.target.value },
-                    })
-                  }
-                  placeholder="Бейдж блока альбома"
-                />
-                <Input
-                  value={content.classicLayout.albumTitle}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, albumTitle: e.target.value },
-                    })
-                  }
-                  placeholder="Заголовок блока альбома"
-                />
-              </div>
-              <div>
-                <Label>Описание фотоальбома</Label>
-                <Textarea
-                  value={content.classicLayout.albumText}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, albumText: e.target.value },
-                    })
-                  }
-                />
-              </div>
-              <div className="space-y-3 rounded-sm border border-brown/15 p-4">
-                <p className="text-sm font-medium text-charcoal/80">Первая локация</p>
-                <Textarea
-                  value={content.classicLayout.locationOneAddress}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, locationOneAddress: e.target.value },
-                    })
-                  }
-                  placeholder="Адрес первой локации"
-                />
-                <Input
-                  value={content.classicLayout.locationOneMapUrl}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, locationOneMapUrl: e.target.value },
-                    })
-                  }
-                  placeholder="Ссылка на карту локации 1"
-                />
-              </div>
-              <div className="space-y-3 rounded-sm border border-brown/15 p-4">
-                <p className="text-sm font-medium text-charcoal/80">Вторая локация</p>
-                <Textarea
-                  value={content.classicLayout.locationTwoAddress}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, locationTwoAddress: e.target.value },
-                    })
-                  }
-                  placeholder="Адрес второй локации"
-                />
-                <Input
-                  value={content.classicLayout.locationTwoMapUrl}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, locationTwoMapUrl: e.target.value },
-                    })
-                  }
-                  placeholder="Ссылка на карту локации 2"
-                />
-              </div>
-              <div className="space-y-3 rounded-sm border border-brown/15 p-4">
-                <p className="text-sm font-medium text-charcoal/80">Дизайн блоков макета 2</p>
-                {(
-                  [
-                    ['hero', 'Вступление'],
-                    ['date', 'Дата'],
-                    ['locationOne', 'Локация 1'],
-                    ['locationTwo', 'Локация 2'],
-                    ['timing', 'Тайминг'],
-                    ['wishes', 'Пожелания'],
-                    ['album', 'Фотоальбом'],
-                    ['contacts', 'Контакты'],
-                    ['form', 'Анкета'],
-                    ['countdown', 'Таймер'],
-                  ] as const
-                ).map(([key, label]) => (
-                  <div key={key} className="space-y-2 rounded-sm border border-brown/10 p-3">
-                    <p className="text-xs font-medium text-charcoal/70">{label}</p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      <div>
-                        <Label className="text-xs">Фон</Label>
-                        <Input
-                          value={content.classicLayout.blockDesign[key].background}
-                          onChange={(e) =>
-                            setContent({
-                              ...content,
-                              classicLayout: {
-                                ...content.classicLayout,
-                                blockDesign: {
-                                  ...content.classicLayout.blockDesign,
-                                  [key]: {
-                                    ...content.classicLayout.blockDesign[key],
-                                    background: e.target.value,
-                                  },
-                                },
-                              },
-                            })
-                          }
-                          placeholder="#FFFFFF"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-xs">Текст</Label>
-                        <Input
-                          value={content.classicLayout.blockDesign[key].text}
-                          onChange={(e) =>
-                            setContent({
-                              ...content,
-                              classicLayout: {
-                                ...content.classicLayout,
-                                blockDesign: {
-                                  ...content.classicLayout.blockDesign,
-                                  [key]: {
-                                    ...content.classicLayout.blockDesign[key],
-                                    text: e.target.value,
-                                  },
-                                },
-                              },
-                            })
-                          }
-                          placeholder="#111111"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-xs">Рамка</Label>
-                        <Input
-                          value={content.classicLayout.blockDesign[key].border}
-                          onChange={(e) =>
-                            setContent({
-                              ...content,
-                              classicLayout: {
-                                ...content.classicLayout,
-                                blockDesign: {
-                                  ...content.classicLayout.blockDesign,
-                                  [key]: {
-                                    ...content.classicLayout.blockDesign[key],
-                                    border: e.target.value,
-                                  },
-                                },
-                              },
-                            })
-                          }
-                          placeholder="#E2E2E2"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div>
-                <Label>Заголовок таймера</Label>
-                <Input
-                  value={content.classicLayout.countdownTitle}
-                  onChange={(e) =>
-                    setContent({
-                      ...content,
-                      classicLayout: { ...content.classicLayout, countdownTitle: e.target.value },
-                    })
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
@@ -1004,7 +713,7 @@ export const AdminEditSitePage = () => {
           </CardContent>
         </Card>
 
-        {selectedTemplateSlug === 'wedding_1' && (
+        {usesClassicLocations && (
           <Card>
             <CardHeader>
               <CardTitle>Локации</CardTitle>
@@ -1123,7 +832,7 @@ export const AdminEditSitePage = () => {
           </Card>
         )}
 
-        {selectedTemplateSlug !== 'wedding_1' && selectedTemplateSlug !== 'classic' && (
+        {!usesClassicLocations && (
         <Card>
           <CardHeader>
             <CardTitle>Место проведения</CardTitle>
@@ -1191,9 +900,97 @@ export const AdminEditSitePage = () => {
         </Card>
         )}
 
+        {isEveningTemplate && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Макет 3 — Crimson / тексты секций</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label>Обращение на занавесе (инициалы берутся из имён)</Label>
+                <Input
+                  value={content.classicLayout.invitationTitle}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: {
+                        ...content.classicLayout,
+                        invitationTitle: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Дорогие родные"
+                />
+              </div>
+              <div>
+                <Label>Заголовок обратного отсчёта</Label>
+                <Input
+                  value={content.classicLayout.countdownTitle}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: {
+                        ...content.classicLayout,
+                        countdownTitle: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="До свадьбы осталось"
+                />
+              </div>
+              <div>
+                <Label>Заголовок «Чат для гостей»</Label>
+                <Input
+                  value={content.classicLayout.albumTitle}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, albumTitle: e.target.value },
+                    })
+                  }
+                  placeholder="Чат для гостей"
+                />
+              </div>
+              <div>
+                <Label>Текст «Чат для гостей»</Label>
+                <Textarea
+                  value={content.classicLayout.albumText}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: { ...content.classicLayout, albumText: e.target.value },
+                    })
+                  }
+                  placeholder="Предлагаем вступить в чат гостей..."
+                />
+              </div>
+              <div>
+                <Label>Заголовок контактов</Label>
+                <Input
+                  value={content.classicLayout.contactsLabel}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      classicLayout: {
+                        ...content.classicLayout,
+                        contactsLabel: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="contacts"
+                />
+              </div>
+              <p className="text-xs text-charcoal/60">
+                Телефон и Telegram для чата/звонков — в блоке «Организатор». Фото пары — в блоке
+                «Фото пары (после занавеса)».
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader>
-            <CardTitle>Пожелания</CardTitle>
+            <CardTitle>{isEveningTemplate ? 'Details / пожелания' : 'Пожелания'}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Input
@@ -1201,7 +998,7 @@ export const AdminEditSitePage = () => {
               onChange={(e) =>
                 setContent({ ...content, wishes: { ...content.wishes, title: e.target.value } })
               }
-              placeholder="Заголовок"
+              placeholder={isEveningTemplate ? 'Details' : 'Заголовок'}
             />
             <Textarea
               value={content.wishes.text}
@@ -1213,7 +1010,11 @@ export const AdminEditSitePage = () => {
                   giftWishesHint: text,
                 });
               }}
-              placeholder="Текст пожеланий"
+              placeholder={
+                isEveningTemplate
+                  ? 'Каждый абзац с новой строки — отдельный пункт со звёздочкой'
+                  : 'Текст пожеланий'
+              }
             />
           </CardContent>
         </Card>

@@ -50,6 +50,13 @@ export const api = {
     const res = await fetch(url.toString(), {
       headers: preview ? { ...getAuthHeaders() } : {},
     });
+
+    // preview без JWT → пробуем опубликованную версию (демо/каталог)
+    if (preview && res.status === 401) {
+      const publicRes = await fetch(`${API_URL}/api/public/sites/${slug}`);
+      return handleResponse<Site>(publicRes);
+    }
+
     return handleResponse<Site>(res);
   },
 

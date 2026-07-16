@@ -42,10 +42,10 @@ export const defaultRsvpQuestions = (): RsvpQuestion[] => [
   },
   {
     id: 'attendance',
-    label: 'Вы придёте?',
+    label: 'Сможете присутствовать?',
     type: 'radio',
     required: true,
-    options: ['Приду', 'Не приду'],
+    options: ['С удовольствием!', 'К сожалению, не получится'],
   },
   {
     id: 'giftWishes',
@@ -54,6 +54,24 @@ export const defaultRsvpQuestions = (): RsvpQuestion[] => [
     required: false,
   },
 ];
+
+const ATTENDANCE_YES = 'С удовольствием!';
+const ATTENDANCE_NO = 'К сожалению, не получится';
+
+/** Подставляет единые формулировки attendance (первая заглавная, остальные строчные) */
+export const normalizeRsvpQuestions = (questions: RsvpQuestion[]): RsvpQuestion[] => {
+  if (!questions.length) return defaultRsvpQuestions();
+
+  return questions.map((question) => {
+    if (question.id !== 'attendance') return question;
+
+    return {
+      ...question,
+      label: 'Сможете присутствовать?',
+      options: [ATTENDANCE_YES, ATTENDANCE_NO],
+    };
+  });
+};
 
 export const getPolaroidImages = (polaroid: SiteContent['polaroid']): string[] => {
   const images = polaroid.images?.filter(Boolean) || [];
@@ -137,10 +155,11 @@ export const normalizeSiteContent = (content: Partial<SiteContent> & Record<stri
       melodyLabel: content.audio?.melodyLabel || 'Мелодия нашей пары',
       showControl: content.audio?.showControl ?? true,
     },
-    rsvpQuestions:
+    rsvpQuestions: normalizeRsvpQuestions(
       content.rsvpQuestions && content.rsvpQuestions.length > 0
         ? content.rsvpQuestions
         : defaultRsvpQuestions(),
+    ),
     classicLayout: {
       openScreenPrompt: content.classicLayout?.openScreenPrompt || 'Нажмите, чтобы открыть',
       openButtonLabel: content.classicLayout?.openButtonLabel || 'Открыть',

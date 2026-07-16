@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { resolveMediaUrl } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 type TemplateBackgroundProps = {
   backgroundImageUrl?: string;
@@ -15,8 +16,8 @@ export const TemplateBackground = ({
   const backgroundSrc = backgroundImageUrl ? resolveMediaUrl(backgroundImageUrl) : '';
 
   return (
-    <div className={`invitation-theme relative min-h-screen bg-white ${className}`}>
-      {backgroundSrc && (
+    <div className={cn('invitation-theme relative min-h-screen bg-white', className)}>
+      {backgroundSrc ? (
         <div
           className="pointer-events-none fixed inset-0 -z-10"
           style={{
@@ -28,7 +29,7 @@ export const TemplateBackground = ({
           }}
           aria-hidden
         />
-      )}
+      ) : null}
       <div className="relative z-0">{children}</div>
     </div>
   );

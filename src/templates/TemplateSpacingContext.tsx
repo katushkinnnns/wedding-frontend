@@ -9,15 +9,6 @@ export type TemplateSpacing = {
   footer: string;
 };
 
-export const classicSpacing: TemplateSpacing = {
-  block: 'py-20',
-  blockTight: 'py-10',
-  heroTop: 'pt-16',
-  heroBottom: 'pb-8',
-  namesBottom: 'pb-8',
-  footer: 'py-16',
-};
-
 export const editorialSpacing: TemplateSpacing = {
   block: 'py-12',
   blockTight: 'py-6',
@@ -36,7 +27,16 @@ export const wedding1Spacing: TemplateSpacing = {
   footer: 'py-14',
 };
 
-const TemplateSpacingContext = createContext<TemplateSpacing>(classicSpacing);
+export const eveningSpacing: TemplateSpacing = {
+  block: 'py-16',
+  blockTight: 'py-8',
+  heroTop: 'pt-12',
+  heroBottom: 'pb-10',
+  namesBottom: 'pb-8',
+  footer: 'py-14',
+};
+
+const TemplateSpacingContext = createContext<TemplateSpacing>(editorialSpacing);
 
 type TemplateSpacingProviderProps = {
   value: TemplateSpacing;

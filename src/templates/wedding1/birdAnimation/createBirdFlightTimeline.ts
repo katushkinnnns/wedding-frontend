@@ -25,6 +25,10 @@ export type BirdElements = {
 
 type CreateBirdFlightTimelineOptions = {
   landingTarget: HTMLElement;
+  /** Облако, из которого вылетает голубь */
+  startOrigin?: HTMLElement | null;
+  /** Зона инициалов — траектория её обходит */
+  avoidZone?: HTMLElement | null;
   onComplete?: () => void;
 };
 
@@ -37,11 +41,34 @@ const getRelativePoint = (el: HTMLElement, container: HTMLElement): Point => {
   };
 };
 
-const buildSmoothDescentPath = (start: Point, end: Point) => {
-  const c1x = start.x + (end.x - start.x) * 0.28;
-  const c1y = start.y + (end.y - start.y) * 0.22;
-  const c2x = start.x + (end.x - start.x) * 0.72;
-  const c2y = start.y + (end.y - start.y) * 0.78;
+const getRelativeRect = (el: HTMLElement, container: HTMLElement) => {
+  const elRect = el.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
+  return {
+    left: elRect.left - containerRect.left,
+    top: elRect.top - containerRect.top,
+    right: elRect.right - containerRect.left,
+    bottom: elRect.bottom - containerRect.top,
+    width: elRect.width,
+    height: elRect.height,
+  };
+};
+
+/** Вылет из облака справа → вниз в обход инициалов → посадка на слово */
+const buildCloudToLandingPath = (
+  start: Point,
+  end: Point,
+  containerWidth: number,
+  avoidBottom = 0,
+) => {
+  const clearY = Math.max(avoidBottom + 12, start.y + (end.y - start.y) * 0.28);
+  const sideX = Math.min(containerWidth * 0.94, Math.max(start.x, containerWidth * 0.72) + containerWidth * 0.06);
+
+  const c1x = sideX;
+  const c1y = clearY;
+  const c2x = end.x + (sideX - end.x) * 0.35;
+  const c2y = end.y - Math.max(28, (end.y - clearY) * 0.22);
+
   return `M ${start.x} ${start.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${end.x} ${end.y}`;
 };
 
@@ -63,29 +90,68 @@ const setLayerDefaults = (elements: BirdElements) => {
   });
 };
 
-const getLandingPosition = (landingTarget: HTMLElement, container: HTMLElement, birdHeight: number) => {
+export const getBirdSizeForContainer = (containerWidth: number) => {
+  const birdWidth = Math.round(Math.min(108, Math.max(76, containerWidth * 0.24)));
+  const birdHeight = Math.round(birdWidth * (135 / 108));
+  return { birdWidth, birdHeight };
+};
+
+export const getLandingPosition = (
+  landingTarget: HTMLElement,
+  container: HTMLElement,
+  birdHeight: number,
+) => {
   const end = getRelativePoint(landingTarget, container);
+  // Центр слова по X; посадка «на» строку — лапки у верхней трети букв
   const landingX = end.x;
-  const landingAnchorY = end.y + landingTarget.offsetHeight * 0.55;
+  const perchY = end.y + landingTarget.offsetHeight * 0.2;
 
   return {
     landingX,
-    landingCenterY: landingAnchorY - birdHeight * 0.5,
+    landingCenterY: perchY - birdHeight * 0.48,
   };
 };
 
-export const getBirdStartPoint = (container: HTMLElement): Point => {
+const applyBirdBoxSize = (
+  elements: Pick<BirdElements, 'motion' | 'head'>,
+  birdWidth: number,
+  birdHeight: number,
+) => {
+  gsap.set(elements.motion, { width: birdWidth, height: birdHeight });
+  gsap.set(elements.head, { width: birdWidth, height: birdHeight });
+};
+
+export const getBirdStartPoint = (
+  container: HTMLElement,
+  startOrigin?: HTMLElement | null,
+): Point => {
+  if (startOrigin) {
+    const origin = getRelativeRect(startOrigin, container);
+    return {
+      // Чуть внутри облака — эффект «вылетает из облака»
+      x: origin.left + origin.width * 0.42,
+      y: origin.top + origin.height * 0.55,
+    };
+  }
+
   const width = container.getBoundingClientRect().width;
   const height = container.getBoundingClientRect().height;
   return {
-    x: width * 0.78,
-    y: height * 0.08,
+    x: width * 0.82,
+    y: height * 0.1,
   };
 };
 
-export const placeBirdAtStart = (elements: BirdElements, container: HTMLElement) => {
+export const placeBirdAtStart = (
+  elements: BirdElements,
+  container: HTMLElement,
+  startOrigin?: HTMLElement | null,
+) => {
   setLayerDefaults(elements);
-  const start = getBirdStartPoint(container);
+  const { birdWidth, birdHeight } = getBirdSizeForContainer(container.getBoundingClientRect().width);
+  applyBirdBoxSize(elements, birdWidth, birdHeight);
+
+  const start = getBirdStartPoint(container, startOrigin);
   const upright = BIRD_ANIMATION_CONFIG.uprightRotation;
 
   gsap.set(elements.motion, {
@@ -94,6 +160,8 @@ export const placeBirdAtStart = (elements: BirdElements, container: HTMLElement)
     xPercent: -50,
     yPercent: -50,
     rotation: upright,
+    opacity: 0,
+    scale: 0.72,
     visibility: 'hidden',
   });
 };
@@ -111,6 +179,8 @@ export const createBirdFlightTimeline = ({
   svg,
   spriteFrames,
   landingTarget,
+  startOrigin,
+  avoidZone,
   onComplete,
 }: BirdElements & CreateBirdFlightTimelineOptions) => {
   const elements: BirdElements = {
@@ -136,18 +206,29 @@ export const createBirdFlightTimeline = ({
   const containerRect = container.getBoundingClientRect();
   const width = containerRect.width;
   const height = containerRect.height;
+  const { birdWidth, birdHeight } = getBirdSizeForContainer(width);
+  applyBirdBoxSize(elements, birdWidth, birdHeight);
 
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
-  const start = getBirdStartPoint(container);
-  const birdHeight = BIRD_ANIMATION_CONFIG.birdHeight;
+  const start = getBirdStartPoint(container, startOrigin);
   const upright = BIRD_ANIMATION_CONFIG.uprightRotation;
-  const landing = getLandingPosition(landingTarget, container, birdHeight);
+  const resolveLanding = () => getLandingPosition(landingTarget, container, birdHeight);
+  let landing = resolveLanding();
 
-  const pathData = buildSmoothDescentPath(start, {
-    x: landing.landingX,
-    y: landing.landingCenterY,
-  });
+  const avoidBottom = avoidZone
+    ? getRelativeRect(avoidZone, container).bottom
+    : height * 0.18;
+
+  const pathData = buildCloudToLandingPath(
+    start,
+    {
+      x: landing.landingX,
+      y: landing.landingCenterY,
+    },
+    width,
+    avoidBottom,
+  );
   path.setAttribute('d', pathData);
 
   gsap.set(motion, {
@@ -156,6 +237,8 @@ export const createBirdFlightTimeline = ({
     xPercent: -50,
     yPercent: -50,
     rotation: upright,
+    opacity: 0,
+    scale: 0.72,
     visibility: 'visible',
   });
 
@@ -163,16 +246,23 @@ export const createBirdFlightTimeline = ({
   let spriteController: SpriteController | null = null;
   let idleCleanup: (() => void) | null = null;
 
+  const snapToLanding = () => {
+    landing = resolveLanding();
+    gsap.set(motion, {
+      x: landing.landingX,
+      y: landing.landingCenterY,
+      xPercent: -50,
+      yPercent: -50,
+      rotation: upright,
+      opacity: 1,
+      scale: 1,
+    });
+  };
+
   const master = gsap.timeline({
     defaults: { ease: BIRD_EASE.inOut, force3D: true },
     onComplete: () => {
-      gsap.set(motion, {
-        x: landing.landingX,
-        y: landing.landingCenterY,
-        xPercent: -50,
-        yPercent: -50,
-        rotation: upright,
-      });
+      snapToLanding();
 
       spriteController?.setSpeed(BIRD_ANIMATION_CONFIG.idleSpriteSpeed);
       idleCleanup = createBirdIdleLoop({
@@ -187,7 +277,15 @@ export const createBirdFlightTimeline = ({
     },
   });
 
-  master.to({}, { duration: BIRD_ANIMATION_CONFIG.initialPause });
+  // Появление из облака
+  master.to(motion, {
+    opacity: 1,
+    scale: 1,
+    duration: 0.55,
+    ease: BIRD_EASE.out,
+  });
+
+  master.to({}, { duration: BIRD_ANIMATION_CONFIG.initialPause * 0.5 });
 
   if (useSprite && spriteFrames.length > 0) {
     master.add(() => {
@@ -270,13 +368,7 @@ export const createBirdFlightTimeline = ({
   }
 
   master.add(() => {
-    gsap.set(motion, {
-      x: landing.landingX,
-      y: landing.landingCenterY,
-      xPercent: -50,
-      yPercent: -50,
-      rotation: upright,
-    });
+    snapToLanding();
   });
 
   return () => {
@@ -292,9 +384,17 @@ export const createBirdFlightTimeline = ({
 
 export const placeBirdOnLanding = (elements: BirdElements, landingTarget: HTMLElement) => {
   setLayerDefaults(elements);
-  const birdHeight = BIRD_ANIMATION_CONFIG.birdHeight;
+  const { birdWidth, birdHeight } = getBirdSizeForContainer(
+    elements.container.getBoundingClientRect().width,
+  );
+  applyBirdBoxSize(elements, birdWidth, birdHeight);
+
   const upright = BIRD_ANIMATION_CONFIG.uprightRotation;
-  const { landingX, landingCenterY } = getLandingPosition(landingTarget, elements.container, birdHeight);
+  const { landingX, landingCenterY } = getLandingPosition(
+    landingTarget,
+    elements.container,
+    birdHeight,
+  );
 
   gsap.set(elements.motion, {
     x: landingX,
@@ -302,6 +402,8 @@ export const placeBirdOnLanding = (elements: BirdElements, landingTarget: HTMLEl
     xPercent: -50,
     yPercent: -50,
     rotation: upright,
+    opacity: 1,
+    scale: 1,
     visibility: 'visible',
   });
 

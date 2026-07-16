@@ -7,10 +7,7 @@ import { cn } from '@/lib/utils';
 
 const templateGradients: Record<string, string> = {
   editorial: 'from-[#F5F0EB] via-[#E8DFD6] to-[#C4A484]',
-  classic: 'from-[#FAFAFA] via-[#E8E8E8] to-[#B8860B]/30',
-  newspaper: 'from-[#F6F2E8] via-[#E9DFC9] to-[#A89B86]/35',
   wedding_1: 'from-[#E5EBF2] via-[#C5D9F2] to-[#6E92CA]/35',
-  garden: 'from-[#EEF4EA] via-[#D4E4C8] to-[#8B9A6B]',
   evening: 'from-[#2C2C2C] via-[#4A4035] to-[#591427]',
   'birthday-round': 'from-[#FFF1B5] via-[#FFD6E0] to-[#C1DBE8]',
   'birthday-chrome': 'from-[#E8E8E8] via-[#C1DBE8] to-[#591427]/20',
