@@ -14,7 +14,7 @@ import { InvitationLoader } from '@/components/InvitationLoader';
 import { EVE_ASSETS } from '@/templates/evening/assets';
 import { AnimatePresence, motion } from 'framer-motion';
 
-const templatesWithOwnOpenScreen = new Set(['evening', 'wedding_1']);
+const templatesWithOwnOpenScreen = new Set(['evening', 'wedding_1', 'wedding_2']);
 
 const preloadImage = (href: string) => {
   if (!href) return;
@@ -80,7 +80,13 @@ export const InvitationPage = () => {
   useLayoutEffect(() => {
     if (!renderSite) return;
     const templateSlug = renderSite.template?.slug || 'editorial';
-    if (templateSlug === 'evening' || templateSlug === 'wedding_1') return;
+    if (
+      templateSlug === 'evening' ||
+      templateSlug === 'wedding_1' ||
+      templateSlug === 'wedding_2'
+    ) {
+      return;
+    }
     void import('@/styles/editorialFonts.css');
   }, [renderSite]);
 

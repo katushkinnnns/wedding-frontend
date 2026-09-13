@@ -92,6 +92,19 @@ export const templatePreviews: TemplatePreview[] = [
     isAvailable: true,
   },
   {
+    id: 'wedding_2',
+    name: 'Maritime',
+    layoutLabel: 'Макет 4',
+    description:
+      'Морской макет: голубой конверт на нежном фоне, пергамент с эффектом печатной машинки, план дня, дресс-код, локации, пожелания, анкета и таймер.',
+    priceLabel: 'Включён в платформу',
+    previewUrl: '/uploads/6e7fc22f-64a5-4c4b-b49a-0e9e79e47237/hero-1783939692503.webp',
+    demoSlug: 'vd-hv',
+    eventType: 'wedding',
+    tags: ['Море', 'Конверт', 'Кастом'],
+    isAvailable: true,
+  },
+  {
     id: 'evening',
     name: 'Crimson',
     layoutLabel: 'Макет 3',

@@ -64,7 +64,7 @@ const Wedding1HeartDay = ({ day, pulse }: { day: string; pulse: boolean }) => (
   </div>
 );
 
-const Wedding1Calendar = ({ content }: { content: SiteContent }) => {
+export const Wedding1Calendar = ({ content }: { content: SiteContent }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { ref, inView } = useInView({
     threshold: 0.35,

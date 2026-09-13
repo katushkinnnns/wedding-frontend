@@ -30,8 +30,15 @@ const EveningTemplate = lazy(() =>
   })),
 );
 
+const Wedding2Template = lazy(() =>
+  import('@/templates/wedding2/Wedding2Template').then((m) => ({
+    default: m.Wedding2Template,
+  })),
+);
+
 const resolveTemplate = (slug: string): ComponentType<TemplateProps> => {
   if (slug === 'wedding_1') return Wedding1Template;
+  if (slug === 'wedding_2') return Wedding2Template;
   if (slug === 'evening') return EveningTemplate;
   return EditorialTemplate;
 };

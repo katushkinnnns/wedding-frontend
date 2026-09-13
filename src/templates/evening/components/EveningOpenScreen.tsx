@@ -21,8 +21,9 @@ type EveningOpenScreenProps = {
 
 type Phase = 'idle' | 'opening';
 
-const CURTAIN_DURATION_S = 2.2;
-const CURTAIN_EASE = [0.45, 0.02, 0.2, 1] as const;
+const CURTAIN_DURATION_S = 3.1;
+/** Мягкий разгон и плавное замедление — без рывка в начале */
+const CURTAIN_EASE = [0.33, 0.0, 0.2, 1] as const;
 
 const preloadOpenScreenAssets = (photoUrl?: string) => {
   [EVE_ASSETS.curtain, photoUrl]
@@ -152,7 +153,7 @@ export const EveningOpenScreen = ({
         </motion.div>
 
         <div
-          className="pointer-events-none absolute inset-0 z-[35] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500 ease-out"
+          className="pointer-events-none absolute inset-0 z-[35] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-700 ease-out"
           style={{ opacity: phase === 'idle' ? 1 : 0 }}
         >
           <div className="flex w-full max-w-[min(100%,340px)] flex-col items-center px-1">

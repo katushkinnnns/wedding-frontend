@@ -290,8 +290,10 @@ export const AdminEditSitePage = () => {
   );
   const selectedTemplateSlug = templates?.find((template) => template.id === templateId)?.slug;
   const isWedding1Template = selectedTemplateSlug === 'wedding_1';
+  const isWedding2Template = selectedTemplateSlug === 'wedding_2';
   const isEveningTemplate = selectedTemplateSlug === 'evening';
-  const usesClassicLocations = isWedding1Template || isEveningTemplate;
+  const usesClassicLocations =
+    isWedding1Template || isWedding2Template || isEveningTemplate;
 
   const catalogOrderedTemplates = [...(templates || [])].sort((a, b) => {
     const orderA = templatePreviews.findIndex((preview) => preview.id === a.slug);

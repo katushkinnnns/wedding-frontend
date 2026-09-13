@@ -1,0 +1,25 @@
+/*
+  Maritime — свадебный макет:
+  Neucha       — заголовки, календарь
+  Great Vibes  — скрипт
+  Sora         — текст и UI
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Neucha&family=Sora:wght@300;400;500;600;700&display=swap');
+
+.wedding2-theme {
+  --w2-ink: #1a2f44;
+  --w2-mist: #e3eef8;
+  --w2-moss: #4a8fc4;
+  --w2-brass: #c9a86c;
+  --w2-deep: #0f2840;
+  --w2-pearl: #f5f8fc;
+  --font-w2-display: 'Neucha', 'Comic Sans MS', cursive;
+  --font-w2-invite: 'Neucha', 'Comic Sans MS', cursive;
+  --font-w2-script: 'Great Vibes', 'Segoe Script', cursive;
+  --font-w2-body: 'Sora', system-ui, sans-serif;
+  --font-w2-calendar: 'Neucha', 'Comic Sans MS', cursive;
+  color: var(--w2-ink);
+  font-family: var(--font-w2-body);
+  background: #ffffff;
+}
